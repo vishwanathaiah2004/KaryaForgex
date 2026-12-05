@@ -1,0 +1,623 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Operations Dashboard — KaryaAI</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'amber': '#E39A2D',
+        'on-amber': '#15202B',
+        'amber-tint': '#FEF3E2',
+        'on-amber-tint': '#5C3800',
+        'status-risk': '#C93C3C',
+        'on-status-risk': '#FFFFFF',
+        'status-risk-bg': '#FDECEC',
+        'on-status-risk-bg': '#8F1D1D',
+        'status-risk-dark-bg': '#3B1215',
+        'on-status-risk-dark-bg': '#FFD6D6',
+        'status-watch': '#D98A1C',
+        'on-status-watch': '#15202B',
+        'status-watch-bg': '#FEF4E4',
+        'on-status-watch-bg': '#7A4800',
+        'status-watch-dark-bg': '#332208',
+        'on-status-watch-dark-bg': '#FFE0B2',
+        'status-track': '#2F8F5B',
+        'on-status-track': '#151515',
+        'status-track-bg': '#EAF6EF',
+        'on-status-track-bg': '#165B37',
+        'status-track-dark-bg': '#0F2E1E',
+        'on-status-track-dark-bg': '#9BE5BC',
+        'light-primary': '#15202B',
+        'light-on-primary': '#FFFFFF',
+        'light-surface': '#F7F6F3',
+        'light-surface-container': '#FFFFFF',
+        'light-surface-container-high': '#EFEDE8',
+        'light-on-surface': '#15202B',
+        'light-on-surface-muted': '#5B6470',
+        'light-outline': '#E4E1DA',
+        'dark-primary': '#E39A2D',
+        'dark-on-primary': '#15202B',
+        'dark-surface': '#15202B',
+        'dark-surface-container': '#1D2B39',
+        'dark-surface-container-high': '#253545',
+        'dark-on-surface': '#F7F6F3',
+        'dark-on-surface-muted': '#9BA5B1',
+        'dark-outline': '#2E3D4D',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'md': '8px',
+        'lg': '8px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        '2xl': '32px',
+        '3xl': '48px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.75px', fontWeight: '600' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.4px', fontWeight: '600' }],
+        'headline-lg-mobile': ['22px', { lineHeight: '28px', letterSpacing: '-0.3px', fontWeight: '600' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-lg': ['16px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.4px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Left Sidebar (Dark Navy, 224px) -->
+    <aside class="hidden md:flex w-56 shrink-0 bg-dark-surface text-dark-on-surface flex-col justify-between border-r border-dark-outline">
+      <div class="p-lg flex flex-col gap-xl">
+        <!-- Wordmark -->
+        <div class="flex items-center gap-sm px-sm py-xs">
+          <span class="w-7 h-7 rounded-sm bg-amber text-on-amber inline-flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">precision_manufacturing</span>
+          </span>
+          <span data-design-text-token="title-lg" class="font-title text-title-lg text-dark-on-surface tracking-tight">KaryaAI</span>
+        </div>
+
+        <!-- Navigation -->
+        <nav class="flex flex-col gap-xs" aria-label="Main navigation">
+          <a href="#" class="flex items-center gap-sm px-md py-sm rounded-md bg-dark-surface-container-high text-dark-on-surface font-label text-label-lg">
+            <span class="material-symbols-outlined text-title-md text-amber" aria-hidden="true">today</span>
+            <span data-design-text-token="label-lg">Today</span>
+          </a>
+          <a href="#" class="flex items-center gap-sm px-md py-sm rounded-md text-dark-on-surface-muted hover:text-dark-on-surface hover:bg-dark-surface-container font-label text-label-lg">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">inventory_2</span>
+            <span data-design-text-token="label-lg">Orders</span>
+          </a>
+          <a href="#" class="flex items-center gap-sm px-md py-sm rounded-md text-dark-on-surface-muted hover:text-dark-on-surface hover:bg-dark-surface-container font-label text-label-lg">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">settings_input_component</span>
+            <span data-design-text-token="label-lg">Machines</span>
+          </a>
+          <a href="#" class="flex items-center gap-sm px-md py-sm rounded-md text-dark-on-surface-muted hover:text-dark-on-surface hover:bg-dark-surface-container font-label text-label-lg">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">call</span>
+            <span data-design-text-token="label-lg">Calls</span>
+          </a>
+          <a href="#" class="flex items-center gap-sm px-md py-sm rounded-md text-dark-on-surface-muted hover:text-dark-on-surface hover:bg-dark-surface-container font-label text-label-lg">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">bar_chart</span>
+            <span data-design-text-token="label-lg">Reports</span>
+          </a>
+          <a href="#" class="flex items-center gap-sm px-md py-sm rounded-md text-dark-on-surface-muted hover:text-dark-on-surface hover:bg-dark-surface-container font-label text-label-lg">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">tune</span>
+            <span data-design-text-token="label-lg">Settings</span>
+          </a>
+        </nav>
+      </div>
+
+      <!-- Bottom Factory & Owner -->
+      <div class="p-lg border-t border-dark-outline flex flex-col gap-xs">
+        <p data-design-text-token="label-lg" class="font-label text-label-lg text-dark-on-surface">Sharada Precision Works</p>
+        <p data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-muted">Baikampady, Mangaluru</p>
+        <p data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-muted pt-xs">Owner: Prakash Shetty</p>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <!-- Top Bar -->
+      <header class="bg-light-surface-container border-b border-light-outline px-xl py-md flex flex-wrap items-center justify-between gap-lg">
+        <div class="flex items-center gap-lg">
+          <h1 data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface">Today · Shift A</h1>
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-muted tabular-nums">Thu 5 Dec · 14:32</span>
+          <div class="flex items-center gap-sm pl-md border-l border-light-outline">
+            <div class="w-24 h-1.5 rounded-full bg-light-surface-container-high overflow-hidden">
+              <div class="h-full bg-light-primary rounded-full w-3/5"></div>
+            </div>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-muted tabular-nums">5h 32m of 9h</span>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-lg">
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-muted tabular-nums">Last update 14:31 from Ravi (voice)</span>
+          <span class="inline-flex items-center gap-xs px-sm py-xs rounded-full bg-status-track-bg text-on-status-track-bg border border-status-track">
+            <span class="w-2 h-2 rounded-full bg-status-track" aria-hidden="true"></span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase">Live</span>
+          </span>
+        </div>
+      </header>
+
+      <main class="flex-1 p-xl flex flex-col gap-lg">
+        <!-- Alert Strip (One row, white card with 4px amber left border) -->
+        <section aria-label="Active alert" class="bg-light-surface-container border border-light-outline border-l-4 border-l-amber rounded-md px-lg py-md flex flex-col xl:flex-row xl:items-center justify-between gap-lg">
+          <div class="flex flex-col gap-xs">
+            <p data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">
+              Order #482 · Steel flange 80mm · Konkan Auto Components — forecast ships Mon 9 Dec, due Fri 6 Dec
+            </p>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-muted tabular-nums">
+              Cause: Machine M-02 down since 11:40 (spindle bearing). Current rate 18 pcs/hr vs 42 needed.
+            </p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-md shrink-0">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface tabular-nums">
+              Move to M-04 + 2h overtime → ships Fri 16:00
+            </span>
+            <div class="flex items-center gap-sm">
+              <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="px-md py-sm rounded-md bg-amber text-on-amber font-label text-label-lg hover:opacity-90 transition-opacity duration-state-change">
+                <span data-design-text-token="label-lg">Approve</span>
+              </button>
+              <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="px-md py-sm rounded-md bg-light-surface-container text-light-on-surface border border-light-outline font-label text-label-lg hover:bg-light-surface-container-high transition-colors duration-state-change">
+                <span data-design-text-token="label-lg">Call supervisor</span>
+              </button>
+              <button type="button" class="px-sm py-sm rounded-md text-light-on-surface-muted font-label text-label-lg hover:text-light-on-surface">
+                <span data-design-text-token="label-lg">Dismiss</span>
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Row of 4 Compact Stat Cells (Plain text, no icons) -->
+        <section aria-label="Shift metrics" class="grid grid-cols-2 lg:grid-cols-4 bg-light-surface-container border border-light-outline rounded-md divide-y lg:divide-y-0 lg:divide-x divide-light-outline">
+          <div class="px-lg py-md flex items-baseline justify-between gap-sm">
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-muted">Orders due this week</span>
+            <span data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface tabular-nums">6</span>
+          </div>
+          <div class="px-lg py-md flex items-baseline justify-between gap-sm">
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-muted">At risk</span>
+            <span data-design-text-token="headline-md" class="font-headline text-headline-md text-on-status-risk-bg tabular-nums">1</span>
+          </div>
+          <div class="px-lg py-md flex items-baseline justify-between gap-sm">
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-muted">Machines running</span>
+            <span data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface tabular-nums">4/5</span>
+          </div>
+          <div class="px-lg py-md flex items-baseline justify-between gap-sm">
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-muted">Updates today</span>
+            <span data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface tabular-nums">14 <span class="text-body-sm font-body text-light-on-surface-muted">(12 voice)</span></span>
+          </div>
+        </section>
+
+        <!-- Main Grid: Left (Orders Table + Forecast vs Due Timeline) | Right (320px Machine Floor + Voice Updates) -->
+        <div class="flex flex-col xl:flex-row gap-lg items-start">
+          <!-- Left Column -->
+          <div class="flex-1 min-w-0 flex flex-col gap-lg w-full">
+            <!-- Orders Table -->
+            <section class="bg-light-surface-container border border-light-outline rounded-md overflow-hidden" aria-label="Orders table">
+              <div class="px-lg py-md border-b border-light-outline flex items-center justify-between">
+                <h2 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Active Orders</h2>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-muted tabular-nums">6 orders · Shift A</span>
+              </div>
+              <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                  <thead>
+                    <tr class="bg-light-surface-container-high border-b border-light-outline">
+                      <th class="px-sm py-sm font-label text-label-sm text-light-on-surface-muted uppercase">Order</th>
+                      <th class="px-sm py-sm font-label text-label-sm text-light-on-surface-muted uppercase">Buyer</th>
+                      <th class="px-sm py-sm font-label text-label-sm text-light-on-surface-muted uppercase">Part</th>
+                      <th class="px-sm py-sm font-label text-label-sm text-light-on-surface-muted uppercase">Machine</th>
+                      <th class="px-sm py-sm font-label text-label-sm text-light-on-surface-muted uppercase">Progress</th>
+                      <th class="px-sm py-sm font-label text-label-sm text-light-on-surface-muted uppercase">Rate now vs needed</th>
+                      <th class="px-sm py-sm font-label text-label-sm text-light-on-surface-muted uppercase">Due</th>
+                      <th class="px-sm py-sm font-label text-label-sm text-light-on-surface-muted uppercase">Forecast ship</th>
+                      <th class="px-sm py-sm font-label text-label-sm text-light-on-surface-muted uppercase">Status</th>
+                      <th class="px-sm py-sm font-label text-label-sm text-light-on-surface-muted uppercase">Last update</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-light-outline">
+                    <!-- Row 1: #482 AT RISK -->
+                    <tr class="bg-status-risk-bg">
+                      <td class="px-sm py-md font-title text-title-md text-light-on-surface tabular-nums">#482</td>
+                      <td class="px-sm py-md font-body text-body-sm text-light-on-surface">Konkan Auto Components</td>
+                      <td class="px-sm py-md font-body text-body-sm text-light-on-surface">Steel flange 80mm</td>
+                      <td class="px-sm py-md font-label text-label-lg text-light-on-surface tabular-nums">M-02</td>
+                      <td class="px-sm py-md">
+                        <div class="flex flex-col gap-xs w-24">
+                          <span class="font-body text-body-sm text-light-on-surface tabular-nums">300 / 800</span>
+                          <div class="w-full h-1.5 rounded-full bg-light-surface-container-high overflow-hidden">
+                            <div class="h-full bg-status-risk rounded-full w-2/5"></div>
+                          </div>
+                        </div>
+                      </td>
+                      <td class="px-sm py-md font-body text-body-sm text-on-status-risk-bg tabular-nums">18 / 42 per hr</td>
+                      <td class="px-sm py-md font-body text-body-sm text-light-on-surface tabular-nums">Fri 6 Dec</td>
+                      <td class="px-sm py-md font-label text-label-lg text-on-status-risk-bg tabular-nums">Mon 9 Dec</td>
+                      <td class="px-sm py-md">
+                        <span class="inline-flex items-center px-sm py-xs rounded-full bg-status-risk text-on-status-risk font-label text-label-sm uppercase whitespace-nowrap">AT RISK</span>
+                      </td>
+                      <td class="px-sm py-md font-body text-body-sm text-light-on-surface-muted tabular-nums">14:31 · Ravi</td>
+                    </tr>
+
+                    <!-- Row 2: #477 WATCH -->
+                    <tr>
+                      <td class="px-sm py-md font-title text-title-md text-light-on-surface tabular-nums">#477</td>
+                      <td class="px-sm py-md font-body text-body-sm text-light-on-surface">Westcoast Pumps</td>
+                      <td class="px-sm py-md font-body text-body-sm text-light-on-surface">Pump housing</td>
+                      <td class="px-sm py-md font-label text-label-lg text-light-on-surface tabular-nums">M-01</td>
+                      <td class="px-sm py-md">
+                        <div class="flex flex-col gap-xs w-24">
+                          <span class="font-body text-body-sm text-light-on-surface tabular-nums">210 / 300</span>
+                          <div class="w-full h-1.5 rounded-full bg-light-surface-container-high overflow-hidden">
+                            <div class="h-full bg-status-watch rounded-full w-2/3"></div>
+                          </div>
+                        </div>
+                      </td>
+                      <td class="px-sm py-md font-body text-body-sm text-on-status-watch-bg tabular-nums">24 / 26 per hr</td>
+                      <td class="px-sm py-md font-body text-body-sm text-light-on-surface tabular-nums">Fri 17:00</td>
+                      <td class="px-sm py-md font-label text-label-lg text-on-status-watch-bg tabular-nums">Fri 15:00</td>
+                      <td class="px-sm py-md">
+                        <span class="inline-flex items-center px-sm py-xs rounded-full bg-status-watch-bg text-on-status-watch-bg border border-status-watch font-label text-label-sm uppercase whitespace-nowrap">WATCH</span>
+                      </td>
+                      <td class="px-sm py-md font-body text-body-sm text-light-on-surface-muted tabular-nums">14:12 · Suresh</td>
+                    </tr>
+
+                    <!-- Row 3: #485 ON TRACK -->
+                    <tr>
+                      <td class="px-sm py-md font-title text-title-md text-light-on-surface tabular-nums">#485</td>
+                      <td class="px-sm py-md font-body text-body-sm text-light-on-surface">Udupi Agro Machinery</td>
+                      <td class="px-sm py-md font-body text-body-sm text-light-on-surface">Shaft 40mm</td>
+                      <td class="px-sm py-md font-label text-label-lg text-light-on-surface tabular-nums">M-03</td>
+                      <td class="px-sm py-md">
+                        <div class="flex flex-col gap-xs w-24">
+                          <span class="font-body text-body-sm text-light-on-surface tabular-nums">480 / 600</span>
+                          <div class="w-full h-1.5 rounded-full bg-light-surface-container-high overflow-hidden">
+                            <div class="h-full bg-status-track rounded-full w-4/5"></div>
+                          </div>
+                        </div>
+                      </td>
+                      <td class="px-sm py-md font-body text-body-sm text-light-on-surface tabular-nums">38 / 32 per hr</td>
+                      <td class="px-sm py-md font-body text-body-sm text-light-on-surface tabular-nums">Sat 7 Dec</td>
+                      <td class="px-sm py-md font-body text-body-sm text-on-status-track-bg tabular-nums">Fri 14:00</td>
+                      <td class="px-sm py-md">
+                        <span class="inline-flex items-center px-sm py-xs rounded-full bg-status-track-bg text-on-status-track-bg border border-status-track font-label text-label-sm uppercase whitespace-nowrap">ON TRACK</span>
+                      </td>
+                      <td class="px-sm py-md font-body text-body-sm text-light-on-surface-muted tabular-nums">13:50 · Mahesh</td>
+                    </tr>
+
+                    <!-- Row 4: #469 ON TRACK -->
+                    <tr>
+                      <td class="px-sm py-md font-title text-title-md text-light-on-surface tabular-nums">#469</td>
+                      <td class="px-sm py-md font-body text-body-sm text-light-on-surface">Karavali Fabricators</td>
+                      <td class="px-sm py-md font-body text-body-sm text-light-on-surface">Bracket L-type</td>
+                      <td class="px-sm py-md font-label text-label-lg text-light-on-surface tabular-nums">M-04</td>
+                      <td class="px-sm py-md">
+                        <div class="flex flex-col gap-xs w-24">
+                          <span class="font-body text-body-sm text-light-on-surface tabular-nums">720 / 800</span>
+                          <div class="w-full h-1.5 rounded-full bg-light-surface-container-high overflow-hidden">
+                            <div class="h-full bg-status-track rounded-full w-11/12"></div>
+                          </div>
+                        </div>
+                      </td>
+                      <td class="px-sm py-md font-body text-body-sm text-light-on-surface tabular-nums">44 / 35 per hr</td>
+                      <td class="px-sm py-md font-body text-body-sm text-light-on-surface tabular-nums">Fri 6 Dec</td>
+                      <td class="px-sm py-md font-body text-body-sm text-on-status-track-bg tabular-nums">Thu 16:30</td>
+                      <td class="px-sm py-md">
+                        <span class="inline-flex items-center px-sm py-xs rounded-full bg-status-track-bg text-on-status-track-bg border border-status-track font-label text-label-sm uppercase whitespace-nowrap">ON TRACK</span>
+                      </td>
+                      <td class="px-sm py-md font-body text-body-sm text-light-on-surface-muted tabular-nums">13:20 · Deepak</td>
+                    </tr>
+
+                    <!-- Row 5: #490 ON TRACK -->
+                    <tr>
+                      <td class="px-sm py-md font-title text-title-md text-light-on-surface tabular-nums">#490</td>
+                      <td class="px-sm py-md font-body text-body-sm text-light-on-surface">Konkan Auto Components</td>
+                      <td class="px-sm py-md font-body text-body-sm text-light-on-surface">Bush 25mm</td>
+                      <td class="px-sm py-md font-label text-label-lg text-light-on-surface tabular-nums">M-05</td>
+                      <td class="px-sm py-md">
+                        <div class="flex flex-col gap-xs w-24">
+                          <span class="font-body text-body-sm text-light-on-surface tabular-nums">540 / 900</span>
+                          <div class="w-full h-1.5 rounded-full bg-light-surface-container-high overflow-hidden">
+                            <div class="h-full bg-status-track rounded-full w-3/5"></div>
+                          </div>
+                        </div>
+                      </td>
+                      <td class="px-sm py-md font-body text-body-sm text-light-on-surface tabular-nums">40 / 38 per hr</td>
+                      <td class="px-sm py-md font-body text-body-sm text-light-on-surface tabular-nums">Sat 7 Dec</td>
+                      <td class="px-sm py-md font-body text-body-sm text-on-status-track-bg tabular-nums">Sat 11:00</td>
+                      <td class="px-sm py-md">
+                        <span class="inline-flex items-center px-sm py-xs rounded-full bg-status-track-bg text-on-status-track-bg border border-status-track font-label text-label-sm uppercase whitespace-nowrap">ON TRACK</span>
+                      </td>
+                      <td class="px-sm py-md font-body text-body-sm text-light-on-surface-muted tabular-nums">12:45 · Kiran</td>
+                    </tr>
+
+                    <!-- Row 6: #471 ON TRACK -->
+                    <tr>
+                      <td class="px-sm py-md font-title text-title-md text-light-on-surface tabular-nums">#471</td>
+                      <td class="px-sm py-md font-body text-body-sm text-light-on-surface">Westcoast Pumps</td>
+                      <td class="px-sm py-md font-body text-body-sm text-light-on-surface">Bush 25mm</td>
+                      <td class="px-sm py-md font-label text-label-lg text-light-on-surface tabular-nums">M-01</td>
+                      <td class="px-sm py-md">
+                        <div class="flex flex-col gap-xs w-24">
+                          <span class="font-body text-body-sm text-light-on-surface tabular-nums">380 / 400</span>
+                          <div class="w-full h-1.5 rounded-full bg-light-surface-container-high overflow-hidden">
+                            <div class="h-full bg-status-track rounded-full w-11/12"></div>
+                          </div>
+                        </div>
+                      </td>
+                      <td class="px-sm py-md font-body text-body-sm text-light-on-surface tabular-nums">30 / 22 per hr</td>
+                      <td class="px-sm py-md font-body text-body-sm text-light-on-surface tabular-nums">Thu 5 Dec</td>
+                      <td class="px-sm py-md font-body text-body-sm text-on-status-track-bg tabular-nums">Thu 15:15</td>
+                      <td class="px-sm py-md">
+                        <span class="inline-flex items-center px-sm py-xs rounded-full bg-status-track-bg text-on-status-track-bg border border-status-track font-label text-label-sm uppercase whitespace-nowrap">ON TRACK</span>
+                      </td>
+                      <td class="px-md py-md font-body text-body-sm text-light-on-surface-muted tabular-nums">12:10 · Suresh</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </section>
+
+            <!-- Forecast vs Due Timeline -->
+            <section class="bg-light-surface-container border border-light-outline rounded-md p-lg flex flex-col gap-md" aria-label="Forecast vs due timeline">
+              <div class="flex items-center justify-between">
+                <h2 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Forecast vs due</h2>
+                <div class="flex items-center gap-lg">
+                  <span class="inline-flex items-center gap-xs font-body text-body-sm text-light-on-surface-muted">
+                    <span class="w-2.5 h-2.5 rounded-full bg-light-primary inline-block" aria-hidden="true"></span> Due date
+                  </span>
+                  <span class="inline-flex items-center gap-xs font-body text-body-sm text-light-on-surface-muted">
+                    <span class="w-3 h-1.5 rounded-sm bg-status-track inline-block" aria-hidden="true"></span> On time
+                  </span>
+                  <span class="inline-flex items-center gap-xs font-body text-body-sm text-light-on-surface-muted">
+                    <span class="w-3 h-1.5 rounded-sm bg-status-risk inline-block" aria-hidden="true"></span> Overshoot
+                  </span>
+                </div>
+              </div>
+
+              <!-- Day Header -->
+              <div class="grid grid-cols-12 items-center border-b border-light-outline pb-xs">
+                <span class="col-span-2 font-label text-label-sm text-light-on-surface-muted uppercase">Order</span>
+                <div class="col-span-10 grid grid-cols-7 text-center font-label text-label-sm text-light-on-surface-muted tabular-nums">
+                  <span>Mon 2</span>
+                  <span>Tue 3</span>
+                  <span>Wed 4</span>
+                  <span class="text-light-on-surface">Thu 5</span>
+                  <span>Fri 6</span>
+                  <span>Sat 7</span>
+                  <span>Mon 9</span>
+                </div>
+              </div>
+
+              <!-- Timeline Rows -->
+              <div class="flex flex-col gap-sm">
+                <!-- #482 Overshoot -->
+                <div class="grid grid-cols-12 items-center">
+                  <span class="col-span-2 font-label text-label-lg text-light-on-surface tabular-nums">#482 · Flange</span>
+                  <div class="col-span-10 grid grid-cols-7 items-center h-6 bg-light-surface rounded-sm px-xs relative">
+                    <div class="col-span-5 h-2 bg-status-track rounded-l-sm"></div>
+                    <div class="col-span-2 h-2 bg-status-risk rounded-r-sm relative">
+                      <span class="absolute left-0 top-1/2 -translate-y-1/2 -translate-x-1/2 w-3 h-3 rounded-full bg-light-primary border-2 border-light-surface-container" title="Due Fri 6 Dec"></span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- #477 Watch -->
+                <div class="grid grid-cols-12 items-center">
+                  <span class="col-span-2 font-label text-label-lg text-light-on-surface tabular-nums">#477 · Housing</span>
+                  <div class="col-span-10 grid grid-cols-7 items-center h-6 bg-light-surface rounded-sm px-xs">
+                    <div class="col-span-5 h-2 bg-status-watch rounded-sm relative">
+                      <span class="absolute right-0 top-1/2 -translate-y-1/2 w-3 h-3 rounded-full bg-light-primary border-2 border-light-surface-container" title="Due Fri 6 Dec"></span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- #485 On track -->
+                <div class="grid grid-cols-12 items-center">
+                  <span class="col-span-2 font-label text-label-lg text-light-on-surface tabular-nums">#485 · Shaft</span>
+                  <div class="col-span-10 grid grid-cols-7 items-center h-6 bg-light-surface rounded-sm px-xs">
+                    <div class="col-span-5 h-2 bg-status-track rounded-sm"></div>
+                    <div class="col-span-1 flex justify-end">
+                      <span class="w-3 h-3 rounded-full bg-light-primary border-2 border-light-surface-container" title="Due Sat 7 Dec"></span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- #469 On track -->
+                <div class="grid grid-cols-12 items-center">
+                  <span class="col-span-2 font-label text-label-lg text-light-on-surface tabular-nums">#469 · Bracket</span>
+                  <div class="col-span-10 grid grid-cols-7 items-center h-6 bg-light-surface rounded-sm px-xs">
+                    <div class="col-span-4 h-2 bg-status-track rounded-sm"></div>
+                    <div class="col-span-1 flex justify-end">
+                      <span class="w-3 h-3 rounded-full bg-light-primary border-2 border-light-surface-container" title="Due Fri 6 Dec"></span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- #490 On track -->
+                <div class="grid grid-cols-12 items-center">
+                  <span class="col-span-2 font-label text-label-lg text-light-on-surface tabular-nums">#490 · Bush</span>
+                  <div class="col-span-10 grid grid-cols-7 items-center h-6 bg-light-surface rounded-sm px-xs">
+                    <div class="col-span-6 h-2 bg-status-track rounded-sm relative">
+                      <span class="absolute right-0 top-1/2 -translate-y-1/2 w-3 h-3 rounded-full bg-light-primary border-2 border-light-surface-container" title="Due Sat 7 Dec"></span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- #471 On track -->
+                <div class="grid grid-cols-12 items-center">
+                  <span class="col-span-2 font-label text-label-lg text-light-on-surface tabular-nums">#471 · Bush</span>
+                  <div class="col-span-10 grid grid-cols-7 items-center h-6 bg-light-surface rounded-sm px-xs">
+                    <div class="col-span-4 h-2 bg-status-track rounded-sm relative">
+                      <span class="absolute right-0 top-1/2 -translate-y-1/2 w-3 h-3 rounded-full bg-light-primary border-2 border-light-surface-container" title="Due Thu 5 Dec"></span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </section>
+          </div>
+
+          <!-- Right Column (320px): Machine Floor + Voice Updates -->
+          <aside class="w-full xl:w-80 shrink-0 flex flex-col gap-lg" aria-label="Machine floor and voice updates">
+            <!-- Machine Floor: 5 machine tiles -->
+            <section class="bg-light-surface-container border border-light-outline rounded-md p-lg flex flex-col gap-md">
+              <div class="flex items-center justify-between">
+                <h2 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Machine floor</h2>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-muted tabular-nums">4/5 running</span>
+              </div>
+
+              <div class="grid grid-cols-2 gap-sm">
+                <!-- M-01 -->
+                <div class="p-sm rounded-md border border-light-outline bg-light-surface flex flex-col gap-xs">
+                  <div class="flex items-center justify-between">
+                    <span class="font-label text-label-lg text-light-on-surface tabular-nums">M-01</span>
+                    <span class="px-xs py-xs rounded-full bg-status-track-bg text-on-status-track-bg font-label text-label-sm">RUN</span>
+                  </div>
+                  <p class="font-body text-body-sm text-light-on-surface tabular-nums">#477 · Suresh</p>
+                </div>
+
+                <!-- M-02 DOWN -->
+                <div class="p-sm rounded-md border border-status-risk bg-status-risk-bg flex flex-col gap-xs">
+                  <div class="flex items-center justify-between">
+                    <span class="font-label text-label-lg text-on-status-risk-bg tabular-nums">M-02</span>
+                    <span class="px-xs py-xs rounded-full bg-status-risk text-on-status-risk font-label text-label-sm">DOWN</span>
+                  </div>
+                  <p class="font-body text-body-sm text-on-status-risk-bg tabular-nums">#482 · Ravi</p>
+                </div>
+
+                <!-- M-03 -->
+                <div class="p-sm rounded-md border border-light-outline bg-light-surface flex flex-col gap-xs">
+                  <div class="flex items-center justify-between">
+                    <span class="font-label text-label-lg text-light-on-surface tabular-nums">M-03</span>
+                    <span class="px-xs py-xs rounded-full bg-status-track-bg text-on-status-track-bg font-label text-label-sm">RUN</span>
+                  </div>
+                  <p class="font-body text-body-sm text-light-on-surface tabular-nums">#485 · Mahesh</p>
+                </div>
+
+                <!-- M-04 -->
+                <div class="p-sm rounded-md border border-light-outline bg-light-surface flex flex-col gap-xs">
+                  <div class="flex items-center justify-between">
+                    <span class="font-label text-label-lg text-light-on-surface tabular-nums">M-04</span>
+                    <span class="px-xs py-xs rounded-full bg-status-track-bg text-on-status-track-bg font-label text-label-sm">RUN</span>
+                  </div>
+                  <p class="font-body text-body-sm text-light-on-surface tabular-nums">#469 · Deepak</p>
+                </div>
+
+                <!-- M-05 -->
+                <div class="col-span-2 p-sm rounded-md border border-light-outline bg-light-surface flex items-center justify-between">
+                  <div>
+                    <span class="font-label text-label-lg text-light-on-surface tabular-nums">M-05</span>
+                    <span class="font-body text-body-sm text-light-on-surface-muted pl-sm tabular-nums">#490 · Kiran</span>
+                  </div>
+                  <span class="px-sm py-xs rounded-full bg-status-watch-bg text-on-status-watch-bg font-label text-label-sm">IDLE</span>
+                </div>
+              </div>
+            </section>
+
+            <!-- Voice Updates Feed -->
+            <section class="bg-light-surface-container border border-light-outline rounded-md p-lg flex flex-col gap-md">
+              <div class="flex items-center justify-between">
+                <h2 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Voice updates</h2>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-muted tabular-nums">12 today</span>
+              </div>
+
+              <div class="flex flex-col divide-y divide-light-outline">
+                <!-- Update 1 -->
+                <div class="pb-md flex flex-col gap-xs">
+                  <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-xs">
+                      <span class="font-label text-label-lg text-light-on-surface tabular-nums">14:31</span>
+                      <span class="font-label text-label-lg text-light-on-surface">Ravi</span>
+                    </div>
+                    <span class="px-xs py-xs rounded-sm bg-light-surface-container-high font-label text-label-sm text-light-on-surface-muted">KN+EN</span>
+                  </div>
+                  <p class="font-body text-body-sm text-light-on-surface-muted text-pretty">“482 mooru nooru aaytu, machine 2 down”</p>
+                  <span class="self-start px-sm py-xs rounded-sm bg-status-risk-bg text-on-status-risk-bg border border-status-risk font-label text-label-sm tabular-nums">#482: 300 pcs · M-02 down</span>
+                </div>
+
+                <!-- Update 2 -->
+                <div class="py-md flex flex-col gap-xs">
+                  <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-xs">
+                      <span class="font-label text-label-lg text-light-on-surface tabular-nums">14:12</span>
+                      <span class="font-label text-label-lg text-light-on-surface">Suresh</span>
+                    </div>
+                    <span class="px-xs py-xs rounded-sm bg-light-surface-container-high font-label text-label-sm text-light-on-surface-muted">EN</span>
+                  </div>
+                  <p class="font-body text-body-sm text-light-on-surface-muted text-pretty">“Order 477 at 210, coolant pressure slightly low”</p>
+                  <span class="self-start px-sm py-xs rounded-sm bg-status-watch-bg text-on-status-watch-bg border border-status-watch font-label text-label-sm tabular-nums">#477: 210 pcs · WATCH</span>
+                </div>
+
+                <!-- Update 3 -->
+                <div class="py-md flex flex-col gap-xs">
+                  <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-xs">
+                      <span class="font-label text-label-lg text-light-on-surface tabular-nums">13:50</span>
+                      <span class="font-label text-label-lg text-light-on-surface">Mahesh</span>
+                    </div>
+                    <span class="px-xs py-xs rounded-sm bg-light-surface-container-high font-label text-label-sm text-light-on-surface-muted">HI</span>
+                  </div>
+                  <p class="font-body text-body-sm text-light-on-surface-muted text-pretty">“485 ka 480 piece ho gaya, M-03 smooth”</p>
+                  <span class="self-start px-sm py-xs rounded-sm bg-status-track-bg text-on-status-track-bg border border-status-track font-label text-label-sm tabular-nums">#485: 480 pcs · ON TRACK</span>
+                </div>
+
+                <!-- Update 4 -->
+                <div class="pt-md flex flex-col gap-xs">
+                  <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-xs">
+                      <span class="font-label text-label-lg text-light-on-surface tabular-nums">13:20</span>
+                      <span class="font-label text-label-lg text-light-on-surface">Deepak</span>
+                    </div>
+                    <span class="px-xs py-xs rounded-sm bg-light-surface-container-high font-label text-label-sm text-light-on-surface-muted">KN</span>
+                  </div>
+                  <p class="font-body text-body-sm text-light-on-surface-muted text-pretty">“469 bracket 720 mugitu, almost ready”</p>
+                  <span class="self-start px-sm py-xs rounded-sm bg-status-track-bg text-on-status-track-bg border border-status-track font-label text-label-sm tabular-nums">#469: 720 pcs · ON TRACK</span>
+                </div>
+              </div>
+            </section>
+          </aside>
+        </div>
+      </main>
+    </div>
+  </div>
+
+
+</body></html>

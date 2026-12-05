@@ -1,0 +1,40 @@
+import express, { type ErrorRequestHandler } from 'express';
+import helmet from 'helmet';
+import cors from 'cors';
+import { env } from './env.js';
+import { log } from './log.js';
+
+export function createApp() {
+  const app = express();
+  app.disable('x-powered-by');
+  app.set('trust proxy', 1);
+  app.use(helmet());
+  app.use(
+    cors({
+      origin: (origin, cb) => cb(null, !origin || env().WEB_ORIGIN.includes(origin)),
+      allowedHeaders: ['content-type', 'x-demo-pin'],
+      methods: ['GET', 'POST'],
+    }),
+  );
+  app.use(express.json({ limit: '50kb' }));
+
+  app.get('/health', (_req, res) => {
+    res.json({ ok: true });
+  });
+
+  app.use((_req, res) => {
+    res.status(404).json({ ok: false, say: 'Not found.' });
+  });
+
+  const onError: ErrorRequestHandler = (err, _req, res, _next) => {
+    const status = typeof err?.status === 'number' ? err.status : 500;
+    if (status === 413) return res.status(413).json({ ok: false, say: 'That request was too large.' });
+    if (status === 400 && err?.type === 'entity.parse.failed') {
+      return res.status(400).json({ ok: false, say: 'I could not read that request.' });
+    }
+    log.error('unhandled_error', { name: err?.name, message: String(err?.message ?? '').slice(0, 200) });
+    res.status(500).json({ ok: false, say: 'Something went wrong on our side. Please try again.' });
+  };
+  app.use(onError);
+  return app;
+}

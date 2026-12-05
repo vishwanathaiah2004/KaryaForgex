@@ -1,0 +1,225 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Owner Alert Call — KaryaAI</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'amber': '#E39A2D',
+        'on-amber': '#15202B',
+        'amber-tint': '#FEF3E2',
+        'on-amber-tint': '#5C3800',
+        'status-risk': '#C93C3C',
+        'on-status-risk': '#FFFFFF',
+        'status-risk-bg': '#FDECEC',
+        'on-status-risk-bg': '#8F1D1D',
+        'status-risk-dark-bg': '#3B1215',
+        'on-status-risk-dark-bg': '#FFD6D6',
+        'status-watch': '#D98A1C',
+        'on-status-watch': '#15202B',
+        'status-watch-bg': '#FEF4E4',
+        'on-status-watch-bg': '#7A4800',
+        'status-watch-dark-bg': '#332208',
+        'on-status-watch-dark-bg': '#FFE0B2',
+        'status-track': '#2F8F5B',
+        'on-status-track': '#151515',
+        'status-track-bg': '#EAF6EF',
+        'on-status-track-bg': '#165B37',
+        'status-track-dark-bg': '#0F2E1E',
+        'on-status-track-dark-bg': '#9BE5BC',
+        'light-primary': '#15202B',
+        'light-on-primary': '#FFFFFF',
+        'light-surface': '#F7F6F3',
+        'light-surface-container': '#FFFFFF',
+        'light-surface-container-high': '#EFEDE8',
+        'light-on-surface': '#15202B',
+        'light-on-surface-muted': '#5B6470',
+        'light-outline': '#E4E1DA',
+        'dark-primary': '#E39A2D',
+        'dark-on-primary': '#15202B',
+        'dark-surface': '#15202B',
+        'dark-surface-container': '#1D2B39',
+        'dark-surface-container-high': '#253545',
+        'dark-on-surface': '#F7F6F3',
+        'dark-on-surface-muted': '#9BA5B1',
+        'dark-outline': '#2E3D4D',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'md': '8px',
+        'lg': '8px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        '2xl': '32px',
+        '3xl': '48px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.75px', fontWeight: '600' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.4px', fontWeight: '600' }],
+        'headline-lg-mobile': ['22px', { lineHeight: '28px', letterSpacing: '-0.3px', fontWeight: '600' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-lg': ['16px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.4px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-dark-surface text-dark-on-surface font-body antialiased">
+  <div class="min-h-[884px] flex flex-col justify-between px-xl py-xl max-w-md mx-auto" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <!-- Top State Switcher (Incoming vs In-Call) -->
+    <header class="flex items-center justify-between gap-sm">
+      <span class="font-body text-body-sm text-dark-on-surface-muted tabular-nums">14:32 · Prakash Shetty</span>
+      <div class="inline-flex p-xs rounded-md bg-dark-surface-container border border-dark-outline">
+        <button id="tab-incoming" type="button" onclick="showCallState(&#39;incoming&#39;)" class="px-sm py-xs rounded-sm bg-dark-surface-container-high text-dark-on-surface font-label text-label-sm">Incoming</button>
+        <button id="tab-incall" type="button" onclick="showCallState(&#39;incall&#39;)" class="px-sm py-xs rounded-sm text-dark-on-surface-muted font-label text-label-sm">In-call</button>
+      </div>
+    </header>
+
+    <!-- STATE 1: Native Incoming Call View -->
+    <main id="state-incoming" class="flex-1 flex flex-col justify-between py-2xl">
+      <div class="flex flex-col items-center text-center gap-lg pt-2xl">
+        <span class="w-16 h-16 rounded-md bg-dark-surface-container border border-dark-outline flex items-center justify-center">
+          <span class="material-symbols-outlined text-amber text-display-lg-mobile" aria-hidden="true">precision_manufacturing</span>
+        </span>
+        <div class="flex flex-col gap-xs">
+          <span class="font-label text-label-sm text-dark-on-surface-muted uppercase">Incoming Alert Call</span>
+          <h1 data-design-text-token="display-lg-mobile" class="font-display text-display-lg-mobile text-dark-on-surface">KaryaAI</h1>
+          <p data-design-text-token="title-lg" class="font-title text-title-lg text-amber tabular-nums">Order #482 at risk</p>
+        </div>
+        <p data-design-text-token="body-md" class="font-body text-body-md text-dark-on-surface-muted max-w-xs text-pretty">
+          Ships Mon instead of Fri – needs a decision
+        </p>
+      </div>
+
+      <div class="grid grid-cols-2 gap-lg pt-2xl">
+        <button type="button" class="py-lg px-lg rounded-md bg-dark-surface-container-high text-dark-on-surface border border-dark-outline font-label text-label-lg flex flex-col items-center justify-center gap-xs hover:border-status-risk">
+          <span class="material-symbols-outlined text-title-lg text-status-risk" aria-hidden="true">call_end</span>
+          <span data-design-text-token="label-lg">Decline</span>
+        </button>
+
+        <button type="button" onclick="showCallState(&#39;incall&#39;)" class="py-lg px-lg rounded-md bg-status-track text-on-status-track font-label text-label-lg flex flex-col items-center justify-center gap-xs hover:opacity-90">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">call</span>
+          <span data-design-text-token="label-lg">Answer</span>
+        </button>
+      </div>
+    </main>
+
+    <!-- STATE 2: In-Call View with Transcript & Decision Card -->
+    <main id="state-incall" class="hidden flex-1 flex-col justify-between py-lg gap-lg">
+      <div class="flex items-center justify-between border-b border-dark-outline pb-md">
+        <div>
+          <h2 class="font-title text-title-lg text-dark-on-surface">KaryaAI · Connected</h2>
+          <p class="font-body text-body-sm text-dark-on-surface-muted tabular-nums">Order #482 · Steel flange 80mm</p>
+        </div>
+        <span class="px-sm py-xs rounded-full bg-dark-surface-container border border-dark-outline font-label text-label-sm text-dark-on-surface tabular-nums">00:38</span>
+      </div>
+
+      <div class="flex flex-col gap-md flex-1 justify-center">
+        <div class="bg-dark-surface-container border border-dark-outline rounded-md p-md flex flex-col gap-xs">
+          <span class="font-label text-label-sm text-amber uppercase">KaryaAI</span>
+          <p class="font-body text-body-md text-dark-on-surface text-pretty">
+            “Order #482 is at 300 of 800 pcs. M-02 is down. Move to M-04 with 2 hours overtime to ship Friday 16:00?”
+          </p>
+        </div>
+
+        <div class="bg-dark-surface-container-high border border-dark-outline rounded-md p-md flex flex-col gap-xs">
+          <span class="font-label text-label-sm text-dark-on-surface-muted uppercase">Prakash Shetty</span>
+          <p class="font-body text-body-md text-dark-on-surface">
+            “Yes, approve overtime on M-04.”
+          </p>
+        </div>
+
+        <!-- Decision Confirmation Card -->
+        <div class="p-md rounded-md bg-status-track-dark-bg border border-status-track flex items-start gap-sm">
+          <span class="material-symbols-outlined text-title-lg text-on-status-track-dark-bg shrink-0" aria-hidden="true">check_circle</span>
+          <div class="flex flex-col gap-xs">
+            <p class="font-label text-label-lg text-on-status-track-dark-bg tabular-nums">
+              Approved: Move to M-04 + 2h overtime
+            </p>
+            <p class="font-body text-body-sm text-on-status-track-dark-bg tabular-nums">
+              New forecast Fri 16:00
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <button type="button" onclick="showCallState(&#39;incoming&#39;)" class="w-full py-md px-xl rounded-md bg-status-risk text-on-status-risk font-label text-label-lg flex items-center justify-center gap-sm hover:opacity-90">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">call_end</span>
+        <span data-design-text-token="label-lg">End call</span>
+      </button>
+    </main>
+
+    <footer class="text-center">
+      <p class="font-body text-body-sm text-dark-on-surface-muted">Sharada Precision Works · Baikampady</p>
+    </footer>
+  </div>
+
+  <script>
+    function showCallState(state) {
+      var incoming = document.getElementById('state-incoming');
+      var incall = document.getElementById('state-incall');
+      var tabIncoming = document.getElementById('tab-incoming');
+      var tabIncall = document.getElementById('tab-incall');
+      if (state === 'incall') {
+        incoming.classList.add('hidden');
+        incoming.classList.remove('flex');
+        incall.classList.remove('hidden');
+        incall.classList.add('flex');
+        tabIncall.classList.add('bg-dark-surface-container-high', 'text-dark-on-surface');
+        tabIncall.classList.remove('text-dark-on-surface-muted');
+        tabIncoming.classList.remove('bg-dark-surface-container-high', 'text-dark-on-surface');
+        tabIncoming.classList.add('text-dark-on-surface-muted');
+      } else {
+        incall.classList.add('hidden');
+        incall.classList.remove('flex');
+        incoming.classList.remove('hidden');
+        incoming.classList.add('flex');
+        tabIncoming.classList.add('bg-dark-surface-container-high', 'text-dark-on-surface');
+        tabIncoming.classList.remove('text-dark-on-surface-muted');
+        tabIncall.classList.remove('bg-dark-surface-container-high', 'text-dark-on-surface');
+        tabIncall.classList.add('text-dark-on-surface-muted');
+      }
+    }
+  </script>
+
+
+</body></html>

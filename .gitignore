@@ -1,0 +1,20 @@
+node_modules/
+.env
+.env.*
+!.env.example
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+.next/
+out/
+dist/
+coverage/
+test-results/
+playwright-report/
+qa/screenshots/
+*.log
+# design exports over 5 MB (images/videos)
+stitch_karyaai_factory_voice_supervisor/**/*.png
+stitch_karyaai_factory_voice_supervisor/**/*.jpg
+stitch_karyaai_factory_voice_supervisor/**/*.mp4

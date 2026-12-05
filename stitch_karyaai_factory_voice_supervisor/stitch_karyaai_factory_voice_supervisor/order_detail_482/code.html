@@ -1,0 +1,357 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Order Detail #482 — KaryaAI</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'amber': '#E39A2D',
+        'on-amber': '#15202B',
+        'amber-tint': '#FEF3E2',
+        'on-amber-tint': '#5C3800',
+        'status-risk': '#C93C3C',
+        'on-status-risk': '#FFFFFF',
+        'status-risk-bg': '#FDECEC',
+        'on-status-risk-bg': '#8F1D1D',
+        'status-risk-dark-bg': '#3B1215',
+        'on-status-risk-dark-bg': '#FFD6D6',
+        'status-watch': '#D98A1C',
+        'on-status-watch': '#15202B',
+        'status-watch-bg': '#FEF4E4',
+        'on-status-watch-bg': '#7A4800',
+        'status-watch-dark-bg': '#332208',
+        'on-status-watch-dark-bg': '#FFE0B2',
+        'status-track': '#2F8F5B',
+        'on-status-track': '#151515',
+        'status-track-bg': '#EAF6EF',
+        'on-status-track-bg': '#165B37',
+        'status-track-dark-bg': '#0F2E1E',
+        'on-status-track-dark-bg': '#9BE5BC',
+        'light-primary': '#15202B',
+        'light-on-primary': '#FFFFFF',
+        'light-surface': '#F7F6F3',
+        'light-surface-container': '#FFFFFF',
+        'light-surface-container-high': '#EFEDE8',
+        'light-on-surface': '#15202B',
+        'light-on-surface-muted': '#5B6470',
+        'light-outline': '#E4E1DA',
+        'dark-primary': '#E39A2D',
+        'dark-on-primary': '#15202B',
+        'dark-surface': '#15202B',
+        'dark-surface-container': '#1D2B39',
+        'dark-surface-container-high': '#253545',
+        'dark-on-surface': '#F7F6F3',
+        'dark-on-surface-muted': '#9BA5B1',
+        'dark-outline': '#2E3D4D',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'md': '8px',
+        'lg': '8px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        '2xl': '32px',
+        '3xl': '48px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.75px', fontWeight: '600' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.4px', fontWeight: '600' }],
+        'headline-lg-mobile': ['22px', { lineHeight: '28px', letterSpacing: '-0.3px', fontWeight: '600' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-lg': ['16px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.4px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Left Sidebar (Dark Navy, 224px) -->
+    <aside class="hidden md:flex w-56 shrink-0 bg-dark-surface text-dark-on-surface flex-col justify-between border-r border-dark-outline">
+      <div class="p-lg flex flex-col gap-xl">
+        <div class="flex items-center gap-sm px-sm py-xs">
+          <span class="w-7 h-7 rounded-sm bg-amber text-on-amber inline-flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">precision_manufacturing</span>
+          </span>
+          <span data-design-text-token="title-lg" class="font-title text-title-lg text-dark-on-surface tracking-tight">KaryaAI</span>
+        </div>
+
+        <nav class="flex flex-col gap-xs" aria-label="Main navigation">
+          <a href="#" class="flex items-center gap-sm px-md py-sm rounded-md text-dark-on-surface-muted hover:text-dark-on-surface hover:bg-dark-surface-container font-label text-label-lg">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">today</span>
+            <span data-design-text-token="label-lg">Today</span>
+          </a>
+          <a href="#" class="flex items-center gap-sm px-md py-sm rounded-md bg-dark-surface-container-high text-dark-on-surface font-label text-label-lg">
+            <span class="material-symbols-outlined text-title-md text-amber" aria-hidden="true">inventory_2</span>
+            <span data-design-text-token="label-lg">Orders</span>
+          </a>
+          <a href="#" class="flex items-center gap-sm px-md py-sm rounded-md text-dark-on-surface-muted hover:text-dark-on-surface hover:bg-dark-surface-container font-label text-label-lg">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">settings_input_component</span>
+            <span data-design-text-token="label-lg">Machines</span>
+          </a>
+          <a href="#" class="flex items-center gap-sm px-md py-sm rounded-md text-dark-on-surface-muted hover:text-dark-on-surface hover:bg-dark-surface-container font-label text-label-lg">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">call</span>
+            <span data-design-text-token="label-lg">Calls</span>
+          </a>
+          <a href="#" class="flex items-center gap-sm px-md py-sm rounded-md text-dark-on-surface-muted hover:text-dark-on-surface hover:bg-dark-surface-container font-label text-label-lg">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">bar_chart</span>
+            <span data-design-text-token="label-lg">Reports</span>
+          </a>
+          <a href="#" class="flex items-center gap-sm px-md py-sm rounded-md text-dark-on-surface-muted hover:text-dark-on-surface hover:bg-dark-surface-container font-label text-label-lg">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">tune</span>
+            <span data-design-text-token="label-lg">Settings</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="p-lg border-t border-dark-outline flex flex-col gap-xs">
+        <p data-design-text-token="label-lg" class="font-label text-label-lg text-dark-on-surface">Sharada Precision Works</p>
+        <p data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-muted">Baikampady, Mangaluru</p>
+        <p data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-muted pt-xs">Owner: Prakash Shetty</p>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <!-- Order Header -->
+      <header class="bg-light-surface-container border-b border-light-outline px-xl py-lg flex flex-wrap items-center justify-between gap-lg">
+        <div class="flex flex-col gap-xs">
+          <div class="flex items-center gap-sm">
+            <span class="font-body text-body-sm text-light-on-surface-muted">Orders / #482</span>
+            <span class="inline-flex items-center px-sm py-xs rounded-full bg-status-risk text-on-status-risk font-label text-label-sm uppercase">AT RISK</span>
+          </div>
+          <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-light-on-surface tabular-nums">
+            Order #482 · Steel flange 80mm
+          </h1>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-muted tabular-nums">
+            Konkan Auto Components · Machine M-02 (down) · Supervisor: Ravi · 300 / 800 pcs
+          </p>
+        </div>
+
+        <div class="flex items-center gap-xl">
+          <div class="text-right">
+            <p class="font-body text-body-sm text-light-on-surface-muted">Due date</p>
+            <p class="font-title text-title-md text-light-on-surface tabular-nums">Fri 6 Dec, 17:00</p>
+          </div>
+          <div class="text-right pl-xl border-l border-light-outline">
+            <p class="font-body text-body-sm text-light-on-surface-muted">Current forecast</p>
+            <p class="font-title text-title-md text-on-status-risk-bg tabular-nums">Mon 9 Dec, 11:00</p>
+          </div>
+        </div>
+      </header>
+
+      <!-- 3-Column Detail Workspace -->
+      <main class="flex-1 p-xl grid grid-cols-1 lg:grid-cols-12 gap-lg items-start">
+        <!-- Left (5 cols): Production Chart -->
+        <section class="lg:col-span-5 bg-light-surface-container border border-light-outline rounded-md p-lg flex flex-col gap-lg" aria-label="Production chart">
+          <div class="flex items-center justify-between">
+            <div>
+              <h2 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Shift A cumulative output</h2>
+              <p class="font-body text-body-sm text-light-on-surface-muted tabular-nums">Actual vs required pace (08:00–17:00)</p>
+            </div>
+            <span class="font-title text-title-md text-on-status-risk-bg tabular-nums">-132 pcs gap</span>
+          </div>
+
+          <!-- Clean SVG Line Chart with Shaded Gap -->
+          <div class="w-full border border-light-outline rounded-sm bg-light-surface p-md">
+            <svg viewBox="0 0 420 230" class="w-full h-auto" role="img" aria-label="Cumulative pieces chart showing actual output falling behind required pace after 11:40">
+              <!-- Horizontal Grid Lines -->
+              <line x1="42" y1="20" x2="400" y2="20" stroke="#E4E1DA" stroke-width="1"></line>
+              <line x1="42" y1="65" x2="400" y2="65" stroke="#E4E1DA" stroke-width="1"></line>
+              <line x1="42" y1="110" x2="400" y2="110" stroke="#E4E1DA" stroke-width="1"></line>
+              <line x1="42" y1="155" x2="400" y2="155" stroke="#E4E1DA" stroke-width="1"></line>
+              <line x1="42" y1="200" x2="400" y2="200" stroke="#E4E1DA" stroke-width="1"></line>
+
+              <!-- Y-axis labels -->
+              <text x="34" y="24" text-anchor="end" fill="#5B6470" font-size="11" font-family="Inter, sans-serif">800</text>
+              <text x="34" y="69" text-anchor="end" fill="#5B6470" font-size="11" font-family="Inter, sans-serif">600</text>
+              <text x="34" y="114" text-anchor="end" fill="#5B6470" font-size="11" font-family="Inter, sans-serif">400</text>
+              <text x="34" y="159" text-anchor="end" fill="#5B6470" font-size="11" font-family="Inter, sans-serif">200</text>
+              <text x="34" y="204" text-anchor="end" fill="#5B6470" font-size="11" font-family="Inter, sans-serif">0</text>
+
+              <!-- X-axis labels -->
+              <text x="42" y="218" text-anchor="middle" fill="#5B6470" font-size="11" font-family="Inter, sans-serif">08:00</text>
+              <text x="165" y="218" text-anchor="middle" fill="#5B6470" font-size="11" font-family="Inter, sans-serif">11:40</text>
+              <text x="275" y="218" text-anchor="middle" fill="#15202B" font-weight="600" font-size="11" font-family="Inter, sans-serif">14:32</text>
+              <text x="400" y="218" text-anchor="middle" fill="#5B6470" font-size="11" font-family="Inter, sans-serif">17:00</text>
+
+              <!-- Shaded Gap between Required & Actual after 11:40 -->
+              <polygon points="165,148 275,103 275,132" fill="#FDECEC"></polygon>
+
+              <!-- Required Line (dashed navy) -->
+              <line x1="42" y1="200" x2="400" y2="20" stroke="#15202B" stroke-width="2" stroke-dasharray="5 4"></line>
+
+              <!-- Actual Cumulative Line -->
+              <polyline points="42,200 105,172 165,148 220,141 275,132" fill="none" stroke="#C93C3C" stroke-width="2.5"></polyline>
+
+              <!-- Event Marker at 11:40 -->
+              <line x1="165" y1="20" x2="165" y2="200" stroke="#C93C3C" stroke-width="1" stroke-dasharray="2 2"></line>
+              <circle cx="165" cy="148" r="4" fill="#C93C3C"></circle>
+              <circle cx="275" cy="132" r="4.5" fill="#C93C3C"></circle>
+              <text x="171" y="164" fill="#8F1D1D" font-size="11" font-weight="600" font-family="Inter, sans-serif">M-02 down (11:40)</text>
+              <text x="275" y="122" text-anchor="middle" fill="#8F1D1D" font-size="11" font-weight="600" font-family="Inter, sans-serif">300 pcs</text>
+            </svg>
+          </div>
+
+          <div class="flex items-center justify-between pt-sm border-t border-light-outline">
+            <div class="flex items-center gap-lg">
+              <span class="inline-flex items-center gap-xs font-body text-body-sm text-light-on-surface-muted">
+                <span class="w-3 h-0.5 bg-light-primary inline-block" aria-hidden="true"></span> Required (42/hr)
+              </span>
+              <span class="inline-flex items-center gap-xs font-body text-body-sm text-light-on-surface-muted">
+                <span class="w-3 h-0.5 bg-status-risk inline-block" aria-hidden="true"></span> Actual (18/hr)
+              </span>
+            </div>
+            <span class="font-body text-body-sm text-light-on-surface-muted tabular-nums">500 pcs remaining</span>
+          </div>
+        </section>
+
+        <!-- Middle (4 cols): Why it's late + Options -->
+        <section class="lg:col-span-4 flex flex-col gap-lg" aria-label="Diagnosis and recovery options">
+          <!-- Why it's late -->
+          <div class="bg-light-surface-container border border-light-outline rounded-md p-lg flex flex-col gap-md">
+            <h2 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Why it&#39;s late</h2>
+            <div class="flex flex-col gap-sm font-body text-body-sm text-light-on-surface-muted">
+              <p>1. M-02 spindle bearing seized at 11:40; output dropped from 40 pcs/hr to 18 pcs/hr.</p>
+              <p>2. At 14:32, 300 of 800 pcs are logged; 500 pcs remain with 2h 28m left in Shift A.</p>
+              <p>3. Without rerouting, remaining batch slips into Saturday and misses Fri 17:00 dispatch.</p>
+            </div>
+          </div>
+
+          <!-- Options List (3 fixes) -->
+          <div class="bg-light-surface-container border border-light-outline rounded-md p-lg flex flex-col gap-md">
+            <h2 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Options</h2>
+
+            <!-- Option 1 (Recommended) -->
+            <div class="p-md rounded-md border-2 border-amber bg-amber-tint flex flex-col gap-sm">
+              <div class="flex items-start justify-between gap-sm">
+                <p class="font-title text-title-md text-light-on-surface">Move to M-04 + 2h overtime</p>
+                <span class="px-xs py-xs rounded-sm bg-amber text-on-amber font-label text-label-sm uppercase shrink-0">Recommended</span>
+              </div>
+              <div class="flex items-center justify-between font-body text-body-sm text-light-on-surface-muted tabular-nums">
+                <span>Forecast: <strong class="text-on-status-track-bg">Fri 6 Dec, 16:00</strong></span>
+                <span>+2h overtime · ₹1,600</span>
+              </div>
+              <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="w-full py-sm px-md rounded-md bg-amber text-on-amber font-label text-label-lg hover:opacity-90">
+                <span data-design-text-token="label-lg">Approve option</span>
+              </button>
+            </div>
+
+            <!-- Option 2 -->
+            <div class="p-md rounded-md border border-light-outline bg-light-surface flex flex-col gap-sm">
+              <p class="font-title text-title-md text-light-on-surface">Split across M-04 &amp; M-05 (Shift B)</p>
+              <div class="flex items-center justify-between font-body text-body-sm text-light-on-surface-muted tabular-nums">
+                <span>Forecast: <strong class="text-light-on-surface">Fri 6 Dec, 16:45</strong></span>
+                <span>Setup + Shift B · ₹2,400</span>
+              </div>
+              <button type="button" class="w-full py-sm px-md rounded-md bg-light-surface-container text-light-on-surface border border-light-outline font-label text-label-lg hover:bg-light-surface-container-high">
+                <span data-design-text-token="label-lg">Select</span>
+              </button>
+            </div>
+
+            <!-- Option 3 -->
+            <div class="p-md rounded-md border border-light-outline bg-light-surface flex flex-col gap-sm">
+              <p class="font-title text-title-md text-light-on-surface">Hold on M-02 until bearing swap</p>
+              <div class="flex items-center justify-between font-body text-body-sm text-light-on-surface-muted tabular-nums">
+                <span>Forecast: <strong class="text-on-status-risk-bg">Mon 9 Dec, 11:00</strong></span>
+                <span>SLA penalty risk · ₹8,500</span>
+              </div>
+              <button type="button" class="w-full py-sm px-md rounded-md bg-light-surface-container text-light-on-surface border border-light-outline font-label text-label-lg hover:bg-light-surface-container-high">
+                <span data-design-text-token="label-lg">Select</span>
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Right (3 cols): Activity Log -->
+        <section class="lg:col-span-3 bg-light-surface-container border border-light-outline rounded-md p-lg flex flex-col gap-md" aria-label="Activity log">
+          <h2 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Activity log</h2>
+
+          <ol class="flex flex-col divide-y divide-light-outline">
+            <li class="pb-md flex flex-col gap-xs">
+              <div class="flex items-center justify-between">
+                <span class="font-label text-label-lg text-light-on-surface">Forecast alert</span>
+                <span class="font-body text-body-sm text-light-on-surface-muted tabular-nums">14:32</span>
+              </div>
+              <p class="font-body text-body-sm text-light-on-surface-muted">Order #482 flagged AT RISK. Owner call queued.</p>
+            </li>
+
+            <li class="py-md flex flex-col gap-xs">
+              <div class="flex items-center justify-between">
+                <span class="font-label text-label-lg text-light-on-surface">Ravi (Voice · KN+EN)</span>
+                <span class="font-body text-body-sm text-light-on-surface-muted tabular-nums">14:31</span>
+              </div>
+              <p class="font-body text-body-sm text-light-on-surface-muted">“482 mooru nooru aaytu, machine 2 down”</p>
+              <span class="self-start px-xs py-xs rounded-sm bg-status-risk-bg text-on-status-risk-bg font-label text-label-sm tabular-nums">300 pcs · M-02 down</span>
+            </li>
+
+            <li class="py-md flex flex-col gap-xs">
+              <div class="flex items-center justify-between">
+                <span class="font-label text-label-lg text-light-on-surface">Maintenance #88</span>
+                <span class="font-body text-body-sm text-light-on-surface-muted tabular-nums">11:42</span>
+              </div>
+              <p class="font-body text-body-sm text-light-on-surface-muted">Spindle bearing inspection assigned to Ramesh.</p>
+            </li>
+
+            <li class="py-md flex flex-col gap-xs">
+              <div class="flex items-center justify-between">
+                <span class="font-label text-label-lg text-light-on-surface">Ravi (Voice · KN)</span>
+                <span class="font-body text-body-sm text-light-on-surface-muted tabular-nums">10:15</span>
+              </div>
+              <p class="font-body text-body-sm text-light-on-surface-muted">Logged 180 pcs on M-02 (rate 40 pcs/hr).</p>
+            </li>
+
+            <li class="pt-md flex flex-col gap-xs">
+              <div class="flex items-center justify-between">
+                <span class="font-label text-label-lg text-light-on-surface">Shift A started</span>
+                <span class="font-body text-body-sm text-light-on-surface-muted tabular-nums">08:05</span>
+              </div>
+              <p class="font-body text-body-sm text-light-on-surface-muted">Batch #482 assigned to M-02 (target 800 pcs).</p>
+            </li>
+          </ol>
+        </section>
+      </main>
+    </div>
+  </div>
+
+
+</body></html>

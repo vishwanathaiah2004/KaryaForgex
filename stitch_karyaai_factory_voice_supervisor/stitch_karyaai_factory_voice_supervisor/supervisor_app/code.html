@@ -1,0 +1,195 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Supervisor App — KaryaAI</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'amber': '#E39A2D',
+        'on-amber': '#15202B',
+        'amber-tint': '#FEF3E2',
+        'on-amber-tint': '#5C3800',
+        'status-risk': '#C93C3C',
+        'on-status-risk': '#FFFFFF',
+        'status-risk-bg': '#FDECEC',
+        'on-status-risk-bg': '#8F1D1D',
+        'status-risk-dark-bg': '#3B1215',
+        'on-status-risk-dark-bg': '#FFD6D6',
+        'status-watch': '#D98A1C',
+        'on-status-watch': '#15202B',
+        'status-watch-bg': '#FEF4E4',
+        'on-status-watch-bg': '#7A4800',
+        'status-watch-dark-bg': '#332208',
+        'on-status-watch-dark-bg': '#FFE0B2',
+        'status-track': '#2F8F5B',
+        'on-status-track': '#151515',
+        'status-track-bg': '#EAF6EF',
+        'on-status-track-bg': '#165B37',
+        'status-track-dark-bg': '#0F2E1E',
+        'on-status-track-dark-bg': '#9BE5BC',
+        'light-primary': '#15202B',
+        'light-on-primary': '#FFFFFF',
+        'light-surface': '#F7F6F3',
+        'light-surface-container': '#FFFFFF',
+        'light-surface-container-high': '#EFEDE8',
+        'light-on-surface': '#15202B',
+        'light-on-surface-muted': '#5B6470',
+        'light-outline': '#E4E1DA',
+        'dark-primary': '#E39A2D',
+        'dark-on-primary': '#15202B',
+        'dark-surface': '#15202B',
+        'dark-surface-container': '#1D2B39',
+        'dark-surface-container-high': '#253545',
+        'dark-on-surface': '#F7F6F3',
+        'dark-on-surface-muted': '#9BA5B1',
+        'dark-outline': '#2E3D4D',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'md': '8px',
+        'lg': '8px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        '2xl': '32px',
+        '3xl': '48px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.75px', fontWeight: '600' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.4px', fontWeight: '600' }],
+        'headline-lg-mobile': ['22px', { lineHeight: '28px', letterSpacing: '-0.3px', fontWeight: '600' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-lg': ['16px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.4px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-dark-surface text-dark-on-surface font-body antialiased">
+  <div class="min-h-[884px] flex flex-col justify-between px-lg py-xl max-w-md mx-auto" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <!-- Top Header -->
+    <header class="flex items-center justify-between border-b border-dark-outline pb-md">
+      <div>
+        <h1 data-design-text-token="title-lg" class="font-title text-title-lg text-dark-on-surface">Ravi · Shift A · Line 2</h1>
+        <p data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-muted tabular-nums">Sharada Precision Works · 14:32</p>
+      </div>
+      <span class="inline-flex items-center gap-xs px-sm py-xs rounded-full bg-status-track-dark-bg text-on-status-track-dark-bg border border-status-track font-label text-label-sm uppercase">
+        <span class="w-1.5 h-1.5 rounded-full bg-status-track" aria-hidden="true"></span>
+        <span>Online</span>
+      </span>
+    </header>
+
+    <!-- Middle: Your Orders + Active Voice Check-in -->
+    <main class="flex-1 flex flex-col gap-lg py-lg">
+      <!-- Your Orders (3 compact rows) -->
+      <section class="flex flex-col gap-sm" aria-label="Your orders">
+        <div class="flex items-center justify-between">
+          <h2 data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface-muted uppercase">Your orders</h2>
+          <span class="font-body text-body-sm text-dark-on-surface-muted tabular-nums">3 active</span>
+        </div>
+
+        <div class="bg-dark-surface-container border border-dark-outline rounded-md divide-y divide-dark-outline">
+          <div class="px-md py-sm flex items-center justify-between gap-sm">
+            <div>
+              <p class="font-title text-title-md text-dark-on-surface tabular-nums">#482 · Steel flange 80mm</p>
+              <p class="font-body text-body-sm text-dark-on-surface-muted tabular-nums">M-02 · 300 / 800 pcs</p>
+            </div>
+            <span class="px-sm py-xs rounded-full bg-status-risk-dark-bg text-on-status-risk-dark-bg border border-status-risk font-label text-label-sm uppercase shrink-0">AT RISK</span>
+          </div>
+
+          <div class="px-md py-sm flex items-center justify-between gap-sm">
+            <div>
+              <p class="font-title text-title-md text-dark-on-surface tabular-nums">#477 · Pump housing</p>
+              <p class="font-body text-body-sm text-dark-on-surface-muted tabular-nums">M-01 · 210 / 300 pcs</p>
+            </div>
+            <span class="px-sm py-xs rounded-full bg-status-watch-dark-bg text-on-status-watch-dark-bg border border-status-watch font-label text-label-sm uppercase shrink-0">WATCH</span>
+          </div>
+
+          <div class="px-md py-sm flex items-center justify-between gap-sm">
+            <div>
+              <p class="font-title text-title-md text-dark-on-surface tabular-nums">#485 · Shaft 40mm</p>
+              <p class="font-body text-body-sm text-dark-on-surface-muted tabular-nums">M-03 · 480 / 600 pcs</p>
+            </div>
+            <span class="px-sm py-xs rounded-full bg-status-track-dark-bg text-on-status-track-dark-bg border border-status-track font-label text-label-sm uppercase shrink-0">ON TRACK</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Live Voice Update & Confirmation Card -->
+      <section class="bg-dark-surface-container border border-dark-outline rounded-md p-md flex flex-col gap-md" aria-label="Live voice check-in">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-xs">
+            <span class="w-2 h-2 rounded-full bg-amber" aria-hidden="true"></span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg text-amber">Listening…</span>
+          </div>
+          <span class="px-xs py-xs rounded-sm bg-dark-surface-container-high font-label text-label-sm text-dark-on-surface-muted">KN + EN</span>
+        </div>
+
+        <p data-design-text-token="body-lg" class="font-body text-body-lg text-dark-on-surface text-pretty">
+          “482 mooru nooru aaytu, machine 2 down”
+        </p>
+
+        <!-- Confirmation Card -->
+        <div class="p-sm rounded-md bg-status-track-dark-bg border border-status-track flex items-center justify-between gap-sm">
+          <div class="flex items-center gap-sm">
+            <span class="material-symbols-outlined text-title-md text-on-status-track-dark-bg" aria-hidden="true">check_circle</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-status-track-dark-bg tabular-nums">
+              Logged: #482 → 300 pcs · M-02 down
+            </span>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Lower Third (Thumb Reach): Large Amber Button -->
+    <footer class="pt-md flex flex-col gap-sm">
+      <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="w-full py-lg px-xl rounded-md bg-amber text-on-amber font-title text-title-lg flex items-center justify-center gap-sm hover:opacity-90 transition-opacity duration-state-change">
+        <span class="material-symbols-outlined text-headline-md" aria-hidden="true">mic</span>
+        <span data-design-text-token="title-lg">Hold to talk / Start update</span>
+      </button>
+      <p class="text-center font-body text-body-sm text-dark-on-surface-muted">
+        Speak in Kannada, Hindi, or English
+      </p>
+    </footer>
+  </div>
+
+
+</body></html>
