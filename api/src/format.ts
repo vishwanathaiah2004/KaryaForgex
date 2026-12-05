@@ -9,7 +9,7 @@ function parts(iso: string | Date) {
 }
 const pad = (n: number) => String(n).padStart(2, '0');
 
-/** "Fri 6 Dec, 16:25" */
+/** "Mon 7 Dec, 16:25" */
 export function fmtDateTime(iso: string | Date): string {
   const p = parts(iso);
   return `${DAYS[p.dow]} ${p.day} ${MONTHS[p.mon]}, ${pad(p.h)}:${pad(p.m)}`;
@@ -19,7 +19,7 @@ export function fmtTime(iso: string | Date): string {
   const p = parts(iso);
   return `${pad(p.h)}:${pad(p.m)}`;
 }
-/** Speakable: "Friday 4:25 PM" */
+/** Speakable: "Monday 4:25 PM" */
 export function sayDateTime(iso: string | Date): string {
   const p = parts(iso);
   const h12 = p.h % 12 === 0 ? 12 : p.h % 12;

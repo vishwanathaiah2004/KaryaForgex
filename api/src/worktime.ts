@@ -14,7 +14,7 @@ export interface Overtime {
   hours: number;
 }
 
-/** Parse an IST wall-clock time like '2024-12-05T14:32'. */
+/** Parse an IST wall-clock time like '2026-12-05T14:32'. */
 export function ist(local: string): Date {
   return new Date(`${local}${local.length === 16 ? ':00' : ''}+05:30`);
 }

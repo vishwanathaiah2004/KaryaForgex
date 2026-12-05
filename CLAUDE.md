@@ -29,7 +29,7 @@ Routes: `/dashboard`, `/orders/[id]`, `/supervisor`, `/owner`, `/` → `/dashboa
 - Risk/forecast maths is deterministic code (`api/src/risk.ts`, `api/src/options.ts`), never the LLM.
 - Voice tools respond in < 500 ms and always return `{ ok, say }`. LLM reasoning (AWS Bedrock (Claude Haiku 5.5) via the ForgeX OpenRouter gateway, `api/src/llm.ts`) runs async; results are cached in
   `alerts` and pushed over SSE. Every LLM call: 10 s timeout, 1 retry, template fallback.
-- Demo clock: `DEMO_NOW` freezes time (Thu 5 Dec 2024 14:32 IST matches the designs). Shift 08:00–17:00 IST, Mon–Sat.
+- Demo clock: `DEMO_NOW` freezes time (Sat 5 Dec 2026 14:32 IST; #482 due Mon 7 Dec). Shift 08:00–17:00 IST, Mon–Sat.
 - Seed data must match the Stitch designs (Sharada Precision Works, #482 Steel flange 80mm, M-01..M-05, Ravi, Prakash Shetty).
 
 ## Workflow

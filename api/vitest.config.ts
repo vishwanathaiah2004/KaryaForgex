@@ -12,7 +12,7 @@ export default defineConfig({
       WEBHOOK_SECRET: 'test-webhook-secret-0123456789abcdef',
       TOOL_SIGNING_SECRET: 'test-tool-signing-secret-0123456789abcdef',
       DEMO_PIN: '2468',
-      DEMO_NOW: '2024-12-05T14:32:00+05:30',
+      DEMO_NOW: '2026-12-05T14:32:00+05:30',
       DB_PATH: ':memory:',
       OPENROUTER_API_KEY: '',
       LLM_MODEL: 'anthropic/claude-haiku-5.5',

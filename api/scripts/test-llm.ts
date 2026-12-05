@@ -22,8 +22,9 @@ const result = await callStructured({
 });
 if (!result.ok) {
   console.error(`LLM call failed: ${result.reason}`);
-  process.exit(1);
+  process.exitCode = 1;
+} else {
+  console.log(`model=${result.model} provider=${result.provider ?? '(not reported)'} latency=${result.latencyMs}ms`);
+  console.log(`reply=${JSON.stringify(result.data.text)} tokens=${llmUsage.totalTokens} pinFailures=${llmUsage.providerPinFailures}`);
+  process.exitCode = result.data.text.trim().toUpperCase() === 'OK' ? 0 : 1;
 }
-console.log(`model=${result.model} provider=${result.provider ?? '(not reported)'} latency=${result.latencyMs}ms`);
-console.log(`reply=${JSON.stringify(result.data.text)} tokens=${llmUsage.totalTokens} pinFailures=${llmUsage.providerPinFailures}`);
-process.exit(result.data.text.trim().toUpperCase() === 'OK' ? 0 : 1);

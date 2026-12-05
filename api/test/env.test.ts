@@ -17,7 +17,7 @@ describe('env validation', () => {
   it('parses the test env', () => {
     const e = loadEnv();
     expect(e.WEB_ORIGIN).toEqual(['http://localhost:3000']);
-    expect(e.DEMO_NOW).toBe('2024-12-05T14:32:00+05:30');
+    expect(e.DEMO_NOW).toBe('2026-12-05T14:32:00+05:30');
   });
 });
 

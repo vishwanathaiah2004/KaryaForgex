@@ -64,4 +64,4 @@ await catalog('/providers/stt/sarvam/models', 'saaras:v3');
 await catalog('/providers/llm/inference/models', 'openai/gpt-5.4-mini');
 const voices = await catalog('/providers/tts/sarvam/voices?model=bulbul:v3', 'shubh');
 if (process.argv.includes('--dump')) console.log(voices.slice(0, 1500));
-process.exit(res.ok ? 0 : 1);
+process.exitCode = res.ok ? 0 : 1;

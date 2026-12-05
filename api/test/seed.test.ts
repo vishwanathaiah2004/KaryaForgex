@@ -20,10 +20,10 @@ describe('seed (matches the Stitch designs)', () => {
     expect(people.filter((p) => p.role === 'supervisor').map((p) => p.name)).toContain('Ravi');
   });
 
-  it('order #482 is the steel flange for Konkan Auto on M-02, due Fri 6 Dec 17:00 IST', () => {
+  it('order #482 is the steel flange for Konkan Auto on M-02, due Mon 7 Dec 17:00 IST', () => {
     const o = d.q.order.get('482')!;
     expect(o).toMatchObject({ part: 'Steel flange 80mm', buyer: 'Konkan Auto Components', machine_id: 'M-02', qty_total: 800, qty_done: 250 });
-    expect(o.due_at).toBe(new Date('2024-12-06T17:00:00+05:30').toISOString());
+    expect(o.due_at).toBe(new Date('2026-12-07T17:00:00+05:30').toISOString());
   });
 
   it('pre-call statuses: #482 and #477 WATCH, rest ON TRACK', () => {
