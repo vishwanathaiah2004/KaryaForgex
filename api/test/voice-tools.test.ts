@@ -233,3 +233,18 @@ describe('/api/debug/last-config', () => {
     expect(text).toContain('[REDACTED]');
   });
 });
+
+describe('CORS for quick tunnels', () => {
+  const tunnel = 'https://categories-hampshire-thing-kenneth.trycloudflare.com';
+  it('rejects a trycloudflare origin unless DEBUG_VOICE, then accepts any https *.trycloudflare.com', async () => {
+    const off = await request(ctx.app).get('/health').set('origin', tunnel);
+    expect(off.headers['access-control-allow-origin']).toBeUndefined();
+    env().DEBUG_VOICE = true;
+    const on = await request(ctx.app).get('/health').set('origin', tunnel);
+    expect(on.headers['access-control-allow-origin']).toBe(tunnel);
+    for (const bad of ['http://x.trycloudflare.com', 'https://evil.com', 'https://a.trycloudflare.com.evil.com', 'https://trycloudflare.com']) {
+      const r = await request(ctx.app).get('/health').set('origin', bad);
+      expect(r.headers['access-control-allow-origin']).toBeUndefined();
+    }
+  });
+});

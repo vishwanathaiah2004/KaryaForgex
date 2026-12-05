@@ -33,6 +33,13 @@ const voiceDebug: express.RequestHandler = (req, res, next) => {
   next();
 };
 
+/** Quick-tunnel hosts change on every cloudflared restart: accept any https://<name>.trycloudflare.com, DEBUG_VOICE only. */
+const TRYCLOUDFLARE = /^https:\/\/[a-z0-9-]+\.trycloudflare\.com$/;
+export function isAllowedOrigin(origin: string | undefined): boolean {
+  if (!origin) return true;
+  return env().WEB_ORIGIN.includes(origin) || (env().DEBUG_VOICE && TRYCLOUDFLARE.test(origin));
+}
+
 export interface AppDeps {
   startWebCall?: StartWebCall;
 }
@@ -45,7 +52,7 @@ export function createApp(deps: AppDeps = {}) {
   app.use(helmet());
   app.use(
     cors({
-      origin: (origin, cb) => cb(null, !origin || env().WEB_ORIGIN.includes(origin)),
+      origin: (origin, cb) => cb(null, isAllowedOrigin(origin)),
       allowedHeaders: ['content-type', 'x-demo-pin'],
       methods: ['GET', 'POST'],
     }),

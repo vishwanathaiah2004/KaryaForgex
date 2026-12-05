@@ -7,8 +7,9 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   devIndicators: false,
   partialPrefetching: true,
-  // Phones reach the dev server through a cloudflared tunnel or the LAN.
-  allowedDevOrigins: ['*.trycloudflare.com', '192.168.*.*', '10.*.*.*'],
+  // Phones reach the dev server through a cloudflared quick tunnel (new random host on every restart) or the LAN.
+  // Never hard-code a tunnel host here; the wildcard covers every *.trycloudflare.com URL.
+  allowedDevOrigins: ['*.trycloudflare.com', '192.168.0.118', '192.168.*.*', '10.*.*.*'],
   turbopack: {
     rules: {
       '*.css': {
