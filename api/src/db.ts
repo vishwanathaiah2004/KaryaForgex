@@ -19,7 +19,7 @@ export interface ProgressLogRow { id: number; order_id: string; qty_done_total: 
 export interface IssueRow { id: number; machine_id: string; order_id: string | null; description: string; severity: 'low' | 'medium' | 'high'; at: string; resolved: number; reported_by: string | null; call_id: string | null }
 export interface AlertRow {
   id: number; order_id: string; level: RiskStatus; headline: string; cause: string; recommendation: string; recommended_action: string;
-  options_json: string; spoken_brief: string; source: 'llm' | 'template'; created_at: string; decision: string | null; decided_at: string | null;
+  options_json: string; spoken_brief: string; source: 'llm' | 'template'; created_at: string; decision: string | null; decided_at: string | null; decided_call_id: string | null;
 }
 export interface CallRow { id: string; role: 'supervisor' | 'owner'; person_id: string; room_name: string | null; token_hash: string; started_at: string; ended_at: string | null; summary: string | null; summary_json: string | null }
 export interface TranscriptRow { id: number; call_id: string; speaker: 'agent' | 'user'; text: string; at: string; segment_id: string | null }
@@ -51,7 +51,7 @@ CREATE TABLE IF NOT EXISTS alerts(
   id INTEGER PRIMARY KEY, order_id TEXT NOT NULL REFERENCES orders(id), level TEXT NOT NULL, headline TEXT NOT NULL,
   cause TEXT NOT NULL, recommendation TEXT NOT NULL, recommended_action TEXT NOT NULL, options_json TEXT NOT NULL,
   spoken_brief TEXT NOT NULL, source TEXT NOT NULL CHECK(source IN ('llm','template')), created_at TEXT NOT NULL,
-  decision TEXT, decided_at TEXT);
+  decision TEXT, decided_at TEXT, decided_call_id TEXT);
 CREATE TABLE IF NOT EXISTS calls(
   id TEXT PRIMARY KEY, role TEXT NOT NULL CHECK(role IN ('supervisor','owner')), person_id TEXT NOT NULL,
   room_name TEXT, token_hash TEXT NOT NULL, started_at TEXT NOT NULL, created_ms INTEGER NOT NULL,
@@ -95,15 +95,18 @@ function prepare(db: Database.Database) {
     issuesForCall: db.prepare<[string], IssueRow>('SELECT * FROM issues WHERE call_id = ? ORDER BY id'),
     countIssuesSince: db.prepare<[string], { total: number; voice: number }>(
       'SELECT COUNT(*) AS total, COALESCE(SUM(call_id IS NOT NULL), 0) AS voice FROM issues WHERE at >= ?'),
-    insertAlert: db.prepare<Omit<AlertRow, 'id' | 'decision' | 'decided_at'>>(
+    insertAlert: db.prepare<Omit<AlertRow, 'id' | 'decision' | 'decided_at' | 'decided_call_id'>>(
       'INSERT INTO alerts(order_id, level, headline, cause, recommendation, recommended_action, options_json, spoken_brief, source, created_at) VALUES (@order_id, @level, @headline, @cause, @recommendation, @recommended_action, @options_json, @spoken_brief, @source, @created_at)'),
     alert: db.prepare<[number], AlertRow>('SELECT * FROM alerts WHERE id = ?'),
+    updateAlertText: db.prepare<{ id: number; headline: string; cause: string; recommendation: string; recommended_action: string; spoken_brief: string; source: string }>(
+      'UPDATE alerts SET headline = @headline, cause = @cause, recommendation = @recommendation, recommended_action = @recommended_action, spoken_brief = @spoken_brief, source = @source WHERE id = @id'),
     alerts: db.prepare<[], AlertRow>('SELECT * FROM alerts ORDER BY id DESC'),
     latestOpenAlertForOrder: db.prepare<[string], AlertRow>(
       'SELECT * FROM alerts WHERE order_id = ? AND decision IS NULL ORDER BY id DESC LIMIT 1'),
     latestOpenAlert: db.prepare<[], AlertRow>('SELECT * FROM alerts WHERE decision IS NULL ORDER BY id DESC LIMIT 1'),
     openAlerts: db.prepare<[], AlertRow>('SELECT * FROM alerts WHERE decision IS NULL ORDER BY id DESC'),
-    decideAlert: db.prepare<[string, string, number]>('UPDATE alerts SET decision = ?, decided_at = ? WHERE id = ?'),
+    decideAlert: db.prepare<[string, string, string | null, number]>('UPDATE alerts SET decision = ?, decided_at = ?, decided_call_id = ? WHERE id = ?'),
+    decisionsForCall: db.prepare<[string], AlertRow>('SELECT * FROM alerts WHERE decided_call_id = ? ORDER BY id'),
     insertCall: db.prepare<{ id: string; role: string; person_id: string; token_hash: string; started_at: string; created_ms: number }>(
       'INSERT INTO calls(id, role, person_id, token_hash, started_at, created_ms) VALUES (@id, @role, @person_id, @token_hash, @started_at, @created_ms)'),
     call: db.prepare<[string], CallRow & { created_ms: number }>('SELECT * FROM calls WHERE id = ?'),

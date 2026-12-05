@@ -9,12 +9,14 @@ import { toolsRouter } from './routes/tools.js';
 import { callsRouter } from './routes/calls.js';
 import { webhookRouter } from './routes/webhook.js';
 import { dashboardRouter } from './routes/dashboard.js';
+import { installReasoningHooks } from './alerts.js';
 
 export interface AppDeps {
   startWebCall?: StartWebCall;
 }
 
 export function createApp(deps: AppDeps = {}) {
+  installReasoningHooks();
   const app = express();
   app.disable('x-powered-by');
   app.set('trust proxy', 1);

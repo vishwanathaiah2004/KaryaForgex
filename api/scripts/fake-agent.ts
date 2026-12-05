@@ -75,9 +75,35 @@ await step('tool log_progress 482 -> 300', '/tools/log-progress', { method: 'POS
 await step('tool report_issue M-02 down', '/tools/report-issue', { method: 'POST', headers: H, body: JSON.stringify({ machine_id: 'M-02', description: 'machine 2 is down', severity: 'high', order_id: '482' }) });
 await step('hk/events room_finished', `/hk/events?k=${K}`, { method: 'POST', body: JSON.stringify({ event: 'room_finished', room_name: sup.room }) });
 
+async function waitFor<T>(label: string, fn: () => T | undefined | null, ms = 25_000): Promise<T | undefined> {
+  const t0 = Date.now();
+  while (Date.now() - t0 < ms) {
+    const v = fn();
+    if (v) {
+      console.log(`PASS ${label.padEnd(34)} after ${Date.now() - t0} ms`);
+      return v;
+    }
+    await new Promise((r) => setTimeout(r, 200));
+  }
+  failures++;
+  console.log(`FAIL ${label} (timed out)`);
+  return undefined;
+}
+const alert = await waitFor('async alert (LLM or template)', () => {
+  const a = db().q.latestOpenAlert.get();
+  return a && (a.source === 'llm' || !env().OPENROUTER_API_KEY) ? a : undefined;
+});
+if (alert) {
+  console.log(`     source=${alert.source} action=${alert.recommended_action}`);
+  console.log(`     headline: ${alert.headline}`);
+  console.log(`     brief (${alert.spoken_brief.split(/\s+/).length} words): ${alert.spoken_brief}`);
+}
+const summary = await waitFor('call summary', () => db().q.call.get(sup.callId)?.summary_json);
+if (summary) console.log(`     ${summary}`);
+
 const state = await step('GET /api/state', '/api/state', { headers: { 'x-demo-pin': PIN } });
-const o482 = (state.orders as { id: string; status: string; risk_reason: string; qty_done: number }[]).find((o) => o.id === '482')!;
-console.log(`\n#482 now: ${o482.qty_done}/800 status=${o482.status} reason="${o482.risk_reason}"`);
+const o482 = (state.orders as { id: string; status: string; risk_reason: string; qty_done: number; projected_at: string }[]).find((o) => o.id === '482')!;
+console.log(`\n#482 now: ${o482.qty_done}/800 status=${o482.status} reason="${o482.risk_reason}" projected=${o482.projected_at}`);
 console.log(`SSE events emitted: ${sse.join(', ')}`);
 
 server.close();

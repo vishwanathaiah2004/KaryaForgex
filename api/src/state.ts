@@ -3,6 +3,8 @@ import { db, type AlertRow } from './db.js';
 import { now } from './clock.js';
 import { FACTORY } from './seed.js';
 import { SHIFT_HOURS, shiftStartOf, workingHoursBetween } from './worktime.js';
+import { holdForecast } from './options.js';
+import { REASONING_LABEL } from './reasoning.js';
 
 export function alertView(a: AlertRow) {
   let options: unknown = [];
@@ -36,6 +38,8 @@ export function buildState() {
       supervisor_name: people.get(o.supervisor_id)?.name ?? '',
       last_update: l ? { at: l.at, by: people.get(l.reported_by)?.name ?? l.reported_by, source: l.source } : null,
       open_alert_id: q.latestOpenAlertForOrder.get(o.id)?.id ?? null,
+      /** Forecast shown in the UI: the engine forecast, or the 'hold until repair' projection when stopped. */
+      projected_at: o.forecast_at ?? (o.qty_done < o.qty_total ? holdForecast(o, machineStatus.get(o.machine_id) === 'down', t) : null),
     };
   });
 
@@ -52,6 +56,7 @@ export function buildState() {
 
   return {
     now: t.toISOString(),
+    reasoning: REASONING_LABEL,
     factory: { ...FACTORY, owner: [...people.values()].find((p) => p.role === 'owner')?.name ?? '' },
     shift: { start: since, hours: SHIFT_HOURS, elapsedHours: Math.min(SHIFT_HOURS, Math.max(0, workingHoursBetween(start, t))) },
     orders: orderViews,
