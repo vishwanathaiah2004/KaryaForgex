@@ -4,8 +4,17 @@ import cors from 'cors';
 import { env } from './env.js';
 import { log } from './log.js';
 import { llmUsage } from './llm.js';
+import { startWebCall as realStartWebCall, type StartWebCall } from './heykoala.js';
+import { toolsRouter } from './routes/tools.js';
+import { callsRouter } from './routes/calls.js';
+import { webhookRouter } from './routes/webhook.js';
+import { dashboardRouter } from './routes/dashboard.js';
 
-export function createApp() {
+export interface AppDeps {
+  startWebCall?: StartWebCall;
+}
+
+export function createApp(deps: AppDeps = {}) {
   const app = express();
   app.disable('x-powered-by');
   app.set('trust proxy', 1);
@@ -25,6 +34,11 @@ export function createApp() {
       llm: { requests: llmUsage.requests, failures: llmUsage.failures, totalTokens: llmUsage.totalTokens, providerPinFailures: llmUsage.providerPinFailures, lastProvider: llmUsage.lastProvider },
     });
   });
+
+  app.use('/api/calls', callsRouter(deps.startWebCall ?? realStartWebCall));
+  app.use('/api', dashboardRouter());
+  app.use('/hk', webhookRouter());
+  app.use('/tools', toolsRouter());
 
   app.use((_req, res) => {
     res.status(404).json({ ok: false, say: 'Not found.' });

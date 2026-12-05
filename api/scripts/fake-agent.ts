@@ -1,0 +1,85 @@
+/**
+ * Contract test without voice: runs the real API on a local port (in-memory DB, fake Hey Koala webCall)
+ * and drives it over HTTP exactly like the Hey Koala agent would:
+ *   browser start-call -> /hk/webhook (config) -> tools -> /hk/events room_finished.
+ * Usage: npm run fake-agent -w api [-- --owner]   (prints latency per step; never prints tokens)
+ */
+import type { AddressInfo } from 'node:net';
+import { randomBytes } from 'node:crypto';
+
+// Isolated run: never touch the real DB; fill demo-only defaults if .env is incomplete.
+process.env.DB_PATH = ':memory:';
+process.env.DEMO_PIN ||= '2468';
+process.env.PUBLIC_API_URL ||= 'http://localhost:4000';
+process.env.WEB_ORIGIN ||= 'http://localhost:3000';
+process.env.WEBHOOK_SECRET ||= randomBytes(24).toString('hex');
+process.env.TOOL_SIGNING_SECRET ||= randomBytes(32).toString('hex');
+
+const { env } = await import('../src/env.js');
+const { createApp } = await import('../src/app.js');
+const { db } = await import('../src/db.js');
+const { seedDemo } = await import('../src/seed.js');
+const { now } = await import('../src/clock.js');
+const { subscribe } = await import('../src/events.js');
+
+seedDemo(db(), now());
+const app = createApp({ startWebCall: async ({ callId }) => ({ token: `fake-lk-${callId}`, room_name: `room-${callId.slice(0, 8)}` }) });
+const server = app.listen(0);
+const base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+const K = encodeURIComponent(env().WEBHOOK_SECRET);
+const PIN = env().DEMO_PIN;
+
+let failures = 0;
+const sse: string[] = [];
+subscribe((e) => sse.push(e.type));
+
+async function step(label: string, path: string, init: RequestInit & { expect?: number } = {}) {
+  const t0 = performance.now();
+  const res = await fetch(base + path, { ...init, headers: { 'content-type': 'application/json', ...(init.headers ?? {}) } });
+  const ms = performance.now() - t0;
+  const body = (await res.json().catch(() => ({}))) as Record<string, unknown>;
+  const want = init.expect ?? 200;
+  const ok = res.status === want;
+  if (!ok) failures++;
+  const say = typeof body.say === 'string' ? ` say="${body.say}"` : '';
+  console.log(`${ok ? 'PASS' : 'FAIL'} ${label.padEnd(34)} HTTP ${res.status} ${ms.toFixed(0).padStart(4)} ms${say}`);
+  if (path.startsWith('/tools') && ms > 500) {
+    failures++;
+    console.log('     ^ tool slower than 500 ms');
+  }
+  return body;
+}
+
+async function call(role: 'supervisor' | 'owner') {
+  const start = await step(`${role}: POST /api/calls/start`, '/api/calls/start', { method: 'POST', headers: { 'x-demo-pin': PIN }, body: JSON.stringify({ role }) });
+  const callId = start.callId as string;
+  console.log(`     browser receives keys: ${Object.keys(start).sort().join(', ')}`);
+  const cfg = await step(`${role}: POST /hk/webhook`, `/hk/webhook?k=${K}`, { method: 'POST', body: JSON.stringify({ room_name: start.room_name, phone_number: null, metadata: { callId, role } }) });
+  console.log(`     first_message="${cfg.first_message}" tools=${(cfg.tools as { name: string }[]).map((t) => t.name).join(',')}`);
+  await step(`${role}: POST /hk/events room_started`, `/hk/events?k=${K}`, { method: 'POST', body: JSON.stringify({ event: 'room_started', room_name: start.room_name }) });
+  const token = (cfg.tools as { headers: Record<string, string> }[])[0]!.headers['x-call-token']!;
+  return { callId, token, room: start.room_name as string };
+}
+
+console.log(`fake-agent -> ${base} (in-memory DB, demo clock ${now().toISOString()})\n`);
+await step('negative: webhook bad k', '/hk/webhook?k=nope', { method: 'POST', body: '{}', expect: 401 });
+await step('negative: tool without token', '/tools/log-progress', { method: 'POST', body: '{}', expect: 401 });
+
+const sup = await call('supervisor');
+const H = { 'x-call-token': sup.token };
+await step('transcript: user line', `/api/calls/${sup.callId}/transcript`, { method: 'POST', headers: { 'x-demo-pin': PIN }, body: JSON.stringify({ speaker: 'user', text: 'Order 482, 300 done, machine 2 is down.', segment_id: 'u1', final: true }) });
+await step('tool get_order_status 482', '/tools/order-status/482', { headers: H });
+await step('tool log_progress wrong order', '/tools/log-progress', { method: 'POST', headers: H, body: JSON.stringify({ order_id: '999', qty_done_total: 300 }), expect: 422 });
+await step('tool log_progress backwards', '/tools/log-progress', { method: 'POST', headers: H, body: JSON.stringify({ order_id: '482', qty_done_total: 100 }), expect: 422 });
+await step('tool log_progress 482 -> 300', '/tools/log-progress', { method: 'POST', headers: H, body: JSON.stringify({ order_id: '482', qty_done_total: 300 }) });
+await step('tool report_issue M-02 down', '/tools/report-issue', { method: 'POST', headers: H, body: JSON.stringify({ machine_id: 'M-02', description: 'machine 2 is down', severity: 'high', order_id: '482' }) });
+await step('hk/events room_finished', `/hk/events?k=${K}`, { method: 'POST', body: JSON.stringify({ event: 'room_finished', room_name: sup.room }) });
+
+const state = await step('GET /api/state', '/api/state', { headers: { 'x-demo-pin': PIN } });
+const o482 = (state.orders as { id: string; status: string; risk_reason: string; qty_done: number }[]).find((o) => o.id === '482')!;
+console.log(`\n#482 now: ${o482.qty_done}/800 status=${o482.status} reason="${o482.risk_reason}"`);
+console.log(`SSE events emitted: ${sse.join(', ')}`);
+
+server.close();
+console.log(failures ? `\n${failures} FAILURE(S)` : '\nALL STEPS PASSED');
+process.exit(failures ? 1 : 0);
