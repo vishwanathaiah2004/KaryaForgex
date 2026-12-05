@@ -50,7 +50,7 @@ describe('language pass-through', () => {
   it('prompt carries the voice-quality rules', async () => {
     const { config } = await startCall(ctx.app, 'supervisor');
     expect(config.system_prompt).toMatch(/under 15 words/);
-    expect(config.system_prompt).toMatch(/wait for a clear "yes"/);
+    expect(config.system_prompt).toMatch(/read the numbers back ONCE.*call the tool IMMEDIATELY/);
     expect(config.system_prompt).toMatch(/"repeat".*"cancel".*"bye"/);
     expect(config.vad_config).toMatchObject({ activation_threshold: 0.6, min_interruption_words: 0 });
   });
@@ -173,5 +173,63 @@ describe('DEBUG_VOICE', () => {
     expect(all).not.toContain(token);
     expect(all).not.toContain('lk-secret-token');
     expect(all).not.toContain('private note');
+  });
+});
+
+describe('Hey Koala tool format', () => {
+  type Param = { name: string; type: string; description: string; required: boolean; location: string };
+  type Tool = { name: string; description: string; method: string; url: string; headers: Record<string, string>; parameters: Param[] };
+  it('every tool is {name, description, method, url, headers, parameters[]} with {name,type,description,required,location} params', async () => {
+    for (const role of ['supervisor', 'owner'] as const) {
+      const { config, token } = await startCall(ctx.app, role);
+      for (const t of config.tools as Tool[]) {
+        expect(Object.keys(t).sort()).toEqual(['description', 'headers', 'method', 'name', 'parameters', 'url']);
+        expect(Array.isArray(t.parameters)).toBe(true);
+        expect(t.headers['x-call-token']).toBe(token);
+        expect(t.url.startsWith('https://example.test/tools/')).toBe(true);
+        for (const p of t.parameters) {
+          expect(Object.keys(p).sort()).toEqual(['description', 'location', 'name', 'required', 'type']);
+          expect(['string', 'number', 'boolean']).toContain(p.type);
+          expect(p.location).toBe(t.method === 'POST' ? 'body' : t.url.includes(`{${p.name}}`) ? 'path' : 'query');
+        }
+      }
+    }
+  });
+  it('get_order_status uses a {order_id} path placeholder and the API serves it', async () => {
+    const { config, token } = await startCall(ctx.app, 'supervisor');
+    const t = (config.tools as Tool[]).find((x) => x.name === 'get_order_status')!;
+    expect(t.method).toBe('GET');
+    expect(t.url).toBe('https://example.test/tools/order-status/{order_id}');
+    expect(t.parameters).toEqual([expect.objectContaining({ name: 'order_id', location: 'path', required: true })]);
+    const res = await request(ctx.app).get(new URL(t.url.replace('{order_id}', '482')).pathname).set('x-call-token', token);
+    expect(res.status).toBe(200);
+    expect(res.body.say).toContain('482');
+  });
+  it('write tools tell the agent to call immediately after yes and read the say field', async () => {
+    const { config } = await startCall(ctx.app, 'supervisor');
+    const lp = (config.tools as Tool[]).find((x) => x.name === 'log_progress')!;
+    expect(lp.description).toContain('IMMEDIATELY after the supervisor says yes');
+    expect(lp.description).toContain('"say"');
+    expect(lp.parameters.find((p) => p.name === 'qty_done_total')!.description).toContain('ಮುನ್ನೂರು');
+    expect(config.system_prompt).toContain('Never ask for a second confirmation');
+    expect(config.system_prompt).toContain('तीन सौ');
+  });
+});
+
+describe('/api/debug/last-config', () => {
+  it('404 unless DEBUG_VOICE; requires the PIN; returns the last config with tokens and secret redacted', async () => {
+    await startCall(ctx.app, 'supervisor');
+    expect((await request(ctx.app).get('/api/debug/last-config').set('x-demo-pin', PIN)).status).toBe(404);
+    env().DEBUG_VOICE = true;
+    const { token, callId } = await startCall(ctx.app, 'owner');
+    expect((await request(ctx.app).get('/api/debug/last-config')).status).toBe(401);
+    const res = await request(ctx.app).get('/api/debug/last-config').set('x-demo-pin', PIN);
+    expect(res.status).toBe(200);
+    expect(res.body).toMatchObject({ callId, role: 'owner' });
+    expect(res.body.config.tools.map((t: { name: string }) => t.name)).toContain('approve_action');
+    const text = JSON.stringify(res.body);
+    expect(text).not.toContain(token);
+    expect(text).not.toContain(K);
+    expect(text).toContain('[REDACTED]');
   });
 });

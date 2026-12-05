@@ -4,11 +4,12 @@ import { db } from '../db.js';
 import { requireWebhookSecret } from '../security.js';
 import { WebhookBody } from '../validation.js';
 import { activeCall, tokenFor } from '../calls.js';
-import { buildAgentConfig, SUPERVISOR_GREETING, OWNER_GREETING_PREFIX, OWNER_NO_ALERT } from '../heykoala.js';
+import { buildAgentConfig, redactConfig, SUPERVISOR_GREETING, OWNER_GREETING_PREFIX, OWNER_NO_ALERT } from '../heykoala.js';
+import { env } from '../env.js';
+import { setLastConfig } from '../debug.js';
 import { ownerBrief } from '../reasoning.js';
 import { endCallOnce } from './calls.js';
 import { log } from '../log.js';
-
 
 export function webhookRouter() {
   const r = Router();
@@ -43,6 +44,11 @@ export function webhookRouter() {
       firstMessage,
     });
     log.info('hk_webhook_config', { callId, role: call.role, language: lang });
+    if (env().DEBUG_VOICE) {
+      // Tool names, methods and URLs only: no headers, tokens or prompt text.
+      log.info('hk_tools_debug', { callId, tools: config.tools.map((t) => `${t.method} ${t.name} ${t.url} [${t.parameters.map((x) => `${x.name}:${x.location}`).join(',')}]`).join(' | ') });
+      setLastConfig({ callId, role: call.role, language: lang, at: new Date().toISOString(), config: redactConfig(config) });
+    }
     res.json(config);
   });
 

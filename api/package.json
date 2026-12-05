@@ -10,6 +10,7 @@
     "typecheck": "tsc --noEmit",
     "lint": "eslint src test scripts",
     "test:heykoala": "tsx --env-file=.env scripts/test-heykoala.ts",
+    "show-config": "tsx scripts/show-config.ts",
     "fake-agent": "tsx --env-file-if-exists=.env scripts/fake-agent.ts",
     "test:llm": "tsx --env-file=.env scripts/test-llm.ts",
     "demo": "tsx --env-file-if-exists=.env scripts/demo-state.ts"

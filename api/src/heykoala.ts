@@ -80,9 +80,13 @@ function machineList(machines: MachineRow[]): string {
 }
 
 const CONVERSATION_RULES = [
-  'Read every number back and wait for a clear "yes" (haan, howdu, sari, correct) before calling any tool that writes data. If the caller corrects you, repeat the corrected numbers and confirm again.',
+  'You have tools that save data. Nothing is saved unless you call the tool; never say something is saved or approved unless the tool returned ok.',
+  'Before a tool that writes data, read the numbers back ONCE (e.g. "Order 482, 300 done. Correct?"). When the caller says yes (yes, haan, ha, howdu, sari, correct, theek hai), call the tool IMMEDIATELY in that same turn. Never ask for a second confirmation.',
+  'Tool arguments are always digits: convert spoken numbers in English, Kannada or Hindi to digits ("three hundred", "ಮುನ್ನೂರು", "तीन सौ" -> 300; "four eighty-two", "ನಾಲ್ಕು ಎಂಟು ಎರಡು", "चार सौ बयासी" -> 482).',
+  'After a tool returns, read its "say" field to the caller in the caller’s language, then ask what next. If the tool returns ok false, read its "say" text and ask again.',
+  'If the caller corrects a number, read the corrected numbers back once and wait for yes.',
   'If the caller says "repeat" (or "matte heli", "phir se bolo"), repeat your last message. If they say "cancel" (or "beda", "rehne do"), drop the pending change, say it is cancelled and ask what next. If they say "bye", "thanks" or "that is all", give a short goodbye.',
-  "If a tool returns an error, read its 'say' text and ask again. Never invent order numbers, machines, quantities or dates.",
+  'Never invent order numbers, machines, quantities or dates.',
 ];
 
 function languageRule(lang: Language): string {
@@ -93,8 +97,8 @@ export function supervisorPrompt(ctx: AgentContext): string {
   return [
     'You are KaryaAI, a shift assistant on a factory floor. Callers are busy supervisors who may mix English, Kannada and Hindi.',
     'Keep every reply under 15 words.',
-    'For each update, get the order number and the TOTAL pieces done so far, repeat the numbers back, and call log_progress only after the caller confirms.',
-    'If they mention a stopped machine, confirm the machine and call report_issue (severity high if it has stopped).',
+    'For each update, get the order number and the TOTAL pieces done so far, read them back once, and call log_progress as soon as the caller says yes.',
+    'If they mention a stopped machine, include it in the same read-back ("Order 482, 300 done, M-02 down. Correct?"); after yes call log_progress and then report_issue (severity high if it has stopped).',
     'If they ask what to do next, call get_my_next_task. For questions about one order, call get_order_status.',
     ...CONVERSATION_RULES,
     `Valid orders: ${orderList(ctx.orders)}.`,
@@ -109,68 +113,113 @@ export function ownerPrompt(ctx: AgentContext): string {
     `You are KaryaAI, calling ${ctx.personName}, the factory owner, about orders that may ship late.`,
     'Keep every reply under 15 words unless reading a brief. Speak plainly with numbers.',
     'Your first message already gave the brief. Use get_at_risk_orders for the list of risky orders and options.',
-    'Recovery actions: overtime, move_machine, split_batch, notify_buyer. When the owner clearly approves one, repeat it back ("Approve overtime for 482?"), wait for yes, then call approve_action.',
+    'Recovery actions: overtime, move_machine, split_batch, notify_buyer. If the owner says yes to the recommended action in your first message, call approve_action immediately (that yes is the confirmation). Otherwise read the choice back once ("Approve overtime for 482?") and call approve_action as soon as they say yes.',
     'For any other question about the factory, call ask_factory with the question and read the answer.',
-    'To add a new order, collect order number, buyer, part, quantity, due date and machine, read ALL six back in one sentence, and call create_order only after a clear yes.',
+    'To add a new order, collect order number, buyer, part, quantity, due date and machine, read ALL six back in one sentence, and call create_order as soon as they say yes.',
     ...CONVERSATION_RULES,
     `Orders: ${orderList(ctx.orders)}. Machines: ${machineList(ctx.machines)}.`,
     languageRule(ctx.language),
   ].join(' ');
 }
 
-function tool(name: string, description: string, method: 'GET' | 'POST', path: string, token: string, properties: Record<string, unknown>, required: string[]) {
+/**
+ * Hey Koala tool format (guide): each tool is { name, description, method, url, headers, parameters } and each
+ * parameter is { name, type, description, required, location }. location is "path" for a {placeholder} in the
+ * url, "query" for other GET params, "body" for POST JSON. Allowed values are listed in the description.
+ */
+export type ParamLocation = 'body' | 'path' | 'query';
+export interface ToolParam {
+  name: string;
+  type: 'string' | 'number' | 'boolean';
+  description: string;
+  required: boolean;
+  location: ParamLocation;
+}
+export interface ToolDef {
+  name: string;
+  description: string;
+  method: 'GET' | 'POST';
+  url: string;
+  headers: Record<string, string>;
+  parameters: ToolParam[];
+}
+type ParamSpec = Omit<ToolParam, 'location'> & { location?: ParamLocation };
+
+function tool(name: string, description: string, method: 'GET' | 'POST', path: string, token: string, params: ParamSpec[]): ToolDef {
+  const fallback: ParamLocation = method === 'GET' ? 'query' : 'body';
   return {
     name,
     description,
     method,
     url: `${env().PUBLIC_API_URL}${path}`,
     headers: { 'x-call-token': token, 'content-type': 'application/json' },
-    parameters: { type: 'object', properties, required },
+    parameters: params.map((p) => ({ ...p, location: p.location ?? (path.includes(`{${p.name}}`) ? 'path' : fallback) })),
   };
 }
 
-export function supervisorTools(token: string, orderIds: string[]) {
-  const orderId = { type: 'string', enum: orderIds, description: 'Order number, digits only, e.g. "482"' };
+const p = (name: string, type: ToolParam['type'], description: string, required = true): ParamSpec => ({ name, type, description, required });
+const orderIdParam = (ids: string[], extra = '') => p('order_id', 'string', `Order number as digits only, one of: ${ids.join(', ')}.${extra}`);
+const DIGITS = 'Always digits: convert spoken numbers in any language ("three hundred", "ಮುನ್ನೂರು", "तीन सौ") to 300.';
+
+export function supervisorTools(token: string, orderIds: string[]): ToolDef[] {
   return [
-    tool('log_progress', 'Log the TOTAL pieces finished so far for an order. Call only after the caller confirms the numbers.', 'POST', '/tools/log-progress', token,
-      { order_id: orderId, qty_done_total: { type: 'integer', minimum: 0, description: 'total pieces finished so far for this order' }, note: { type: 'string', description: 'Short note, optional' } },
-      ['order_id', 'qty_done_total']),
-    tool('report_issue', 'Report a machine problem or breakdown. Call after confirming the machine.', 'POST', '/tools/report-issue', token,
-      {
-        machine_id: { type: 'string', enum: [...MACHINE_IDS], description: 'Machine id, e.g. "M-02"' },
-        description: { type: 'string', description: 'What is wrong, in a few words' },
-        severity: { type: 'string', enum: ['low', 'medium', 'high'], description: 'high if the machine has stopped' },
-        order_id: { ...orderId, description: 'Affected order, optional' },
-      },
-      ['machine_id', 'description', 'severity']),
-    tool('get_order_status', 'Get the current progress and forecast for an order.', 'GET', '/tools/order-status/{order_id}', token,
-      { order_id: { ...orderId, location: 'path' } }, ['order_id']),
-    tool('get_my_next_task', "Get the caller's most urgent next task.", 'GET', '/tools/my-next-task', token, {}, []),
+    tool('log_progress',
+      'Save the TOTAL pieces finished so far for an order. Call log_progress IMMEDIATELY after the supervisor says yes to your read-back. Then read the "say" field of the result to the caller.',
+      'POST', '/tools/log-progress', token, [
+        orderIdParam(orderIds),
+        p('qty_done_total', 'number', `Total pieces finished so far for this order (not pieces since last update). ${DIGITS}`),
+        p('note', 'string', 'Short note in English, optional', false),
+      ]),
+    tool('report_issue',
+      'Report a machine problem or breakdown. Call report_issue IMMEDIATELY after the supervisor says yes to your read-back of the machine. Then read the "say" field of the result.',
+      'POST', '/tools/report-issue', token, [
+        p('machine_id', 'string', `Machine id, one of: ${MACHINE_IDS.join(', ')}. "Machine 2" means M-02.`),
+        p('description', 'string', 'What is wrong, a few words in English'),
+        p('severity', 'string', 'One of: low, medium, high. Use high if the machine has stopped.'),
+        orderIdParam(orderIds, ' Affected order, optional.'),
+      ].map((x) => (x.name === 'order_id' ? { ...x, required: false } : x))),
+    tool('get_order_status',
+      'Get the current progress and forecast for one order. Call it right away when asked about an order (no confirmation needed) and read the "say" field.',
+      'GET', '/tools/order-status/{order_id}', token, [orderIdParam(orderIds)]),
+    tool('get_my_next_task',
+      'Get the caller’s most urgent next task. Call it right away when asked what to do next (no confirmation needed) and read the "say" field.',
+      'GET', '/tools/my-next-task', token, []),
   ];
 }
 
-export function ownerTools(token: string, orderIds: string[]) {
+export function ownerTools(token: string, orderIds: string[]): ToolDef[] {
   return [
-    tool('get_at_risk_orders', 'List orders at risk with the latest brief and recommended fix.', 'GET', '/tools/at-risk', token, {}, []),
-    tool('approve_action', 'Approve a recovery action for an order after the owner says yes.', 'POST', '/tools/approve-action', token,
-      {
-        order_id: { type: 'string', enum: orderIds, description: 'Order number, digits only' },
-        action: { type: 'string', enum: ['overtime', 'move_machine', 'split_batch', 'notify_buyer'] },
-      },
-      ['order_id', 'action']),
-    tool('ask_factory', 'Answer a question about the factory (orders, machines, progress, people) from live data.', 'POST', '/tools/ask-factory', token,
-      { question: { type: 'string', maxLength: 200, description: "The owner's question" } }, ['question']),
-    tool('create_order', 'Create a new order after reading all fields back and getting a yes.', 'POST', '/tools/create-order', token,
-      {
-        order_id: { type: 'string', description: 'New order number, 3-6 digits, must not exist' },
-        buyer: { type: 'string' },
-        part: { type: 'string' },
-        qty_total: { type: 'integer', minimum: 1 },
-        due_date: { type: 'string', description: 'Due date as YYYY-MM-DD (17:00 IST that day)' },
-        machine_id: { type: 'string', enum: [...MACHINE_IDS] },
-      },
-      ['order_id', 'buyer', 'part', 'qty_total', 'due_date', 'machine_id']),
+    tool('get_at_risk_orders', 'List orders at risk with the latest brief and recommended fix. Call it right away when asked; read the "say" field.',
+      'GET', '/tools/at-risk', token, []),
+    tool('approve_action',
+      'Approve a recovery action for an order. Call approve_action IMMEDIATELY after the owner says yes to your one read-back. Then read the "say" field.',
+      'POST', '/tools/approve-action', token, [
+        orderIdParam(orderIds),
+        p('action', 'string', 'One of: overtime, move_machine, split_batch, notify_buyer.'),
+      ]),
+    tool('ask_factory', 'Answer any other question about the factory (orders, machines, progress, people) from live data. Call it right away; read the "say" field.',
+      'POST', '/tools/ask-factory', token, [p('question', 'string', "The owner's question, at most 200 characters")]),
+    tool('create_order',
+      'Create a new order. Read all six fields back in one sentence; call create_order IMMEDIATELY after the owner says yes. Then read the "say" field.',
+      'POST', '/tools/create-order', token, [
+        p('order_id', 'string', `New order number, 3 to 6 digits, must not already exist. ${DIGITS}`),
+        p('buyer', 'string', 'Buyer company name'),
+        p('part', 'string', 'Part name, e.g. "Bush 30mm"'),
+        p('qty_total', 'number', `Total quantity ordered. ${DIGITS}`),
+        p('due_date', 'string', 'Due date as YYYY-MM-DD (the order is due 17:00 IST that day); must be a future working day'),
+        p('machine_id', 'string', `Machine id, one of: ${MACHINE_IDS.join(', ')}`),
+      ]),
   ];
+}
+
+/** Config with every call token replaced, safe to log or show on the debug route. */
+export function redactConfig<T extends { tools: ToolDef[]; call_event_webhook?: { webhook_url: string } }>(config: T): T {
+  const strip = (u: string) => u.replace(/([?&]k=)[^&]+/, '$1[REDACTED]');
+  return {
+    ...config,
+    tools: config.tools.map((t) => ({ ...t, headers: { ...t.headers, 'x-call-token': '[REDACTED]' } })),
+    ...(config.call_event_webhook ? { call_event_webhook: { ...config.call_event_webhook, webhook_url: strip(config.call_event_webhook.webhook_url) } } : {}),
+  };
 }
 
 export const VAD_CONFIG = {
