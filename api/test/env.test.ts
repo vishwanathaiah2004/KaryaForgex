@@ -25,7 +25,8 @@ describe('health', () => {
   it('GET /health', async () => {
     const res = await request(createApp()).get('/health');
     expect(res.status).toBe(200);
-    expect(res.body).toEqual({ ok: true });
+    expect(res.body.ok).toBe(true);
+    expect(res.body.llm).toMatchObject({ totalTokens: 0, providerPinFailures: 0 });
     expect(res.headers['x-powered-by']).toBeUndefined();
   });
 });

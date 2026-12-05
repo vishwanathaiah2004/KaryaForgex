@@ -16,11 +16,8 @@ export const envSchema = z.object({
   WEBHOOK_SECRET: z.string().min(24, 'WEBHOOK_SECRET must be at least 24 chars'),
   TOOL_SIGNING_SECRET: z.string().min(32, 'TOOL_SIGNING_SECRET must be at least 32 chars'),
   DEMO_PIN: z.string().regex(/^\d{4,8}$/, 'DEMO_PIN must be 4-8 digits'),
-  AWS_REGION: optionalSecret,
-  AWS_ACCESS_KEY_ID: optionalSecret,
-  AWS_SECRET_ACCESS_KEY: optionalSecret,
-  AWS_SESSION_TOKEN: optionalSecret,
-  BEDROCK_MODEL_ID: optionalSecret,
+  OPENROUTER_API_KEY: optionalSecret,
+  LLM_MODEL: z.string().trim().min(1).default('anthropic/claude-haiku-5.5'),
   DEMO_NOW: z
     .string()
     .trim()

@@ -3,6 +3,7 @@ import helmet from 'helmet';
 import cors from 'cors';
 import { env } from './env.js';
 import { log } from './log.js';
+import { llmUsage } from './llm.js';
 
 export function createApp() {
   const app = express();
@@ -19,7 +20,10 @@ export function createApp() {
   app.use(express.json({ limit: '50kb' }));
 
   app.get('/health', (_req, res) => {
-    res.json({ ok: true });
+    res.json({
+      ok: true,
+      llm: { requests: llmUsage.requests, failures: llmUsage.failures, totalTokens: llmUsage.totalTokens, providerPinFailures: llmUsage.providerPinFailures, lastProvider: llmUsage.lastProvider },
+    });
   });
 
   app.use((_req, res) => {
