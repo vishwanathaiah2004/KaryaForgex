@@ -11,6 +11,28 @@ import { webhookRouter } from './routes/webhook.js';
 import { dashboardRouter } from './routes/dashboard.js';
 import { installReasoningHooks } from './alerts.js';
 
+const TOOL_NAMES: Record<string, string> = {
+  '/tools/log-progress': 'log_progress', '/tools/report-issue': 'report_issue', '/tools/my-next-task': 'get_my_next_task',
+  '/tools/at-risk': 'get_at_risk_orders', '/tools/approve-action': 'approve_action', '/tools/ask-factory': 'ask_factory',
+  '/tools/create-order': 'create_order', '/hk/webhook': 'webhook', '/hk/events': 'events',
+};
+
+/** DEBUG_VOICE=true: one line per /hk and /tools request. No tokens, query strings or bodies. */
+const voiceDebug: express.RequestHandler = (req, res, next) => {
+  const t0 = performance.now();
+  res.on('finish', () => {
+    const path = (req.baseUrl + req.path).replace(/\/order-status\/.*/, '/order-status');
+    log.info('voice_debug', {
+      event: (res.locals.event as string | undefined) ?? (req.baseUrl === '/hk' ? 'config' : 'tool_call'),
+      tool: TOOL_NAMES[path] ?? (path.startsWith('/tools/order-status') ? 'get_order_status' : path),
+      callId: (res.locals.call?.id as string | undefined) ?? (res.locals.callId as string | undefined) ?? null,
+      latencyMs: Math.round(performance.now() - t0),
+      status: res.statusCode,
+    });
+  });
+  next();
+};
+
 export interface AppDeps {
   startWebCall?: StartWebCall;
 }
@@ -37,6 +59,7 @@ export function createApp(deps: AppDeps = {}) {
     });
   });
 
+  if (env().DEBUG_VOICE) app.use(['/hk', '/tools'], voiceDebug);
   app.use('/api/calls', callsRouter(deps.startWebCall ?? realStartWebCall));
   app.use('/api', dashboardRouter());
   app.use('/hk', webhookRouter());

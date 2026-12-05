@@ -25,6 +25,7 @@ export const envSchema = z.object({
     .transform((v) => (v ? v : undefined))
     .refine((v) => v === undefined || !Number.isNaN(Date.parse(v)), 'DEMO_NOW must be an ISO date-time'),
   DB_PATH: z.string().default('karyaai.db'),
+  DEBUG_VOICE: z.enum(['true', 'false', '1', '0', '']).optional().transform((v) => v === 'true' || v === '1'),
   CALL_TTL_MINUTES: z.coerce.number().int().min(1).max(120).default(30),
 });
 

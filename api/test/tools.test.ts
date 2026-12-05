@@ -44,12 +44,13 @@ describe('/hk/webhook', () => {
   it('builds the full supervisor agent config (PRD section 9)', async () => {
     const { config } = await startCall(ctx.app, 'supervisor');
     expect(config.first_message).toBe('Namaskara! Which order are you updating?');
+    expect(config.tts_config.config.target_language_code).toBe('en-IN');
     expect(config.stt_config).toEqual({ provider: 'sarvam', config: { model: 'saaras:v3', language: 'unknown' } });
     expect(config.llm_config).toEqual({ provider: 'inference', config: { model: 'openai/gpt-5.4-mini', temperature: 0.3 } });
     expect(config.tts_config.config).toMatchObject({ model: 'bulbul:v3', speaker: 'shubh' });
     expect(config.vad_config.activation_threshold).toBe(0.6);
     expect(config.call_event_webhook.webhook_url).toBe(`https://example.test/hk/events?k=${K}`);
-    expect(config.tools.map((t: { name: string }) => t.name)).toEqual(['log_progress', 'report_issue', 'get_order_status']);
+    expect(config.tools.map((t: { name: string }) => t.name)).toEqual(['log_progress', 'report_issue', 'get_order_status', 'get_my_next_task']);
     expect(config.system_prompt).toContain('#482 Steel flange 80mm');
     expect(config.system_prompt).toContain('M-02');
   });

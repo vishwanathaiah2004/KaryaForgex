@@ -12,11 +12,11 @@ export function ttlMs(): number {
 }
 
 /** Creates a call row; returns the id and its signed tool token. Uses real wall time for expiry. */
-export function createCall(role: Role) {
+export function createCall(role: Role, language: 'en' | 'kn' | 'hi' = 'en') {
   const callId = randomUUID();
   const createdMs = Date.now();
   const token = signCallToken(callId, role, createdMs + ttlMs());
-  db().q.insertCall.run({ id: callId, role, person_id: PERSON_FOR_ROLE[role], token_hash: sha256(token), started_at: now().toISOString(), created_ms: createdMs });
+  db().q.insertCall.run({ id: callId, role, person_id: PERSON_FOR_ROLE[role], language, token_hash: sha256(token), started_at: now().toISOString(), created_ms: createdMs });
   return { callId, token };
 }
 

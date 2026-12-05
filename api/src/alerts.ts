@@ -40,6 +40,8 @@ export async function generateAlert(orderId: string): Promise<number | null> {
     const input = explainInput(orderId);
     if (!input || input.risk.status === 'green') return null;
     const { q } = db();
+    const existing = q.latestOpenAlertForOrder.get(orderId);
+    if (existing && existing.level === input.risk.status) return existing.id; // one open alert per order and level
     const tpl = explainRiskTemplate(input);
     const info = q.insertAlert.run({
       order_id: orderId, level: input.risk.status, headline: tpl.headline, cause: tpl.cause, recommendation: tpl.recommendation.detail,

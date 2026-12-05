@@ -18,13 +18,13 @@ export function callsRouter(startWebCall: StartWebCall) {
   r.post('/start', startLimit, requireDemoPin, async (req, res) => {
     const parsed = StartCallBody.safeParse(req.body);
     if (!parsed.success) return res.status(422).json({ ok: false, say: 'Role must be supervisor or owner.' });
-    const { role } = parsed.data;
-    const { callId } = createCall(role);
+    const { role, language } = parsed.data;
+    const { callId } = createCall(role, language);
     const person = db().q.person.get(role === 'owner' ? 'p-prakash' : 'p-ravi')!;
     try {
-      const { token, room_name } = await startWebCall({ callId, role, personId: person.id, personName: person.name });
+      const { token, room_name } = await startWebCall({ callId, role, personId: person.id, personName: person.name, language });
       db().q.setCallRoom.run(room_name, callId);
-      log.info('call_started', { callId, role });
+      log.info('call_started', { callId, role, language });
       res.json({ token, room_name, callId });
     } catch (err) {
       const status = err instanceof HeyKoalaError ? err.status : 0;

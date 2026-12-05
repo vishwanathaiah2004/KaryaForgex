@@ -36,6 +36,8 @@ export interface StructuredRequest<T> {
   user: string;
   maxTokens?: number;
   timeoutMs?: number;
+  /** Total attempts (default 2 = one retry). */
+  attempts?: number;
 }
 
 export type StructuredResult<T> =
@@ -126,7 +128,7 @@ async function once<T>(req: StructuredRequest<T>, pinProvider: boolean): Promise
 export async function callStructured<T>(req: StructuredRequest<T>): Promise<StructuredResult<T>> {
   let pin = true;
   let lastReason = 'unknown';
-  for (let attempt = 1; attempt <= 2; attempt++) {
+  for (let attempt = 1; attempt <= (req.attempts ?? 2); attempt++) {
     try {
       return await once(req, pin);
     } catch (err) {

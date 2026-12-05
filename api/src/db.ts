@@ -21,7 +21,7 @@ export interface AlertRow {
   id: number; order_id: string; level: RiskStatus; headline: string; cause: string; recommendation: string; recommended_action: string;
   options_json: string; spoken_brief: string; source: 'llm' | 'template'; created_at: string; decision: string | null; decided_at: string | null; decided_call_id: string | null;
 }
-export interface CallRow { id: string; role: 'supervisor' | 'owner'; person_id: string; room_name: string | null; token_hash: string; started_at: string; ended_at: string | null; summary: string | null; summary_json: string | null }
+export interface CallRow { id: string; role: 'supervisor' | 'owner'; person_id: string; room_name: string | null; language: 'en' | 'kn' | 'hi'; token_hash: string; started_at: string; ended_at: string | null; summary: string | null; summary_json: string | null }
 export interface TranscriptRow { id: number; call_id: string; speaker: 'agent' | 'user'; text: string; at: string; segment_id: string | null }
 
 const SCHEMA = `
@@ -54,7 +54,7 @@ CREATE TABLE IF NOT EXISTS alerts(
   decision TEXT, decided_at TEXT, decided_call_id TEXT);
 CREATE TABLE IF NOT EXISTS calls(
   id TEXT PRIMARY KEY, role TEXT NOT NULL CHECK(role IN ('supervisor','owner')), person_id TEXT NOT NULL,
-  room_name TEXT, token_hash TEXT NOT NULL, started_at TEXT NOT NULL, created_ms INTEGER NOT NULL,
+  room_name TEXT, language TEXT NOT NULL DEFAULT 'en', token_hash TEXT NOT NULL, started_at TEXT NOT NULL, created_ms INTEGER NOT NULL,
   ended_at TEXT, summary TEXT, summary_json TEXT);
 CREATE TABLE IF NOT EXISTS transcripts(
   id INTEGER PRIMARY KEY, call_id TEXT NOT NULL REFERENCES calls(id),
@@ -76,6 +76,9 @@ function prepare(db: Database.Database) {
     orders: db.prepare<[], OrderRow>(
       "SELECT * FROM orders ORDER BY CASE status WHEN 'red' THEN 0 WHEN 'amber' THEN 1 ELSE 2 END, due_at, id"),
     order: db.prepare<[string], OrderRow>('SELECT * FROM orders WHERE id = ?'),
+    orderIds: db.prepare<[], { id: string }>('SELECT id FROM orders ORDER BY id'),
+    insertOrder: db.prepare<{ id: string; buyer: string; part: string; qty_total: number; machine_id: string; supervisor_id: string; due_at: string; rate_override: number }>(
+      'INSERT INTO orders(id, buyer, part, qty_total, qty_done, qty_at_shift_start, machine_id, supervisor_id, due_at, rate_override) VALUES (@id, @buyer, @part, @qty_total, 0, 0, @machine_id, @supervisor_id, @due_at, @rate_override)'),
     ordersOnMachine: db.prepare<[string], OrderRow>('SELECT * FROM orders WHERE machine_id = ?'),
     setQty: db.prepare<[number, string]>('UPDATE orders SET qty_done = ? WHERE id = ?'),
     setRisk: db.prepare<{ id: string; status: string; forecast_at: string | null; risk_reason: string; actual_rate: number; needed_rate: number | null; risk_at: string }>(
@@ -107,8 +110,8 @@ function prepare(db: Database.Database) {
     openAlerts: db.prepare<[], AlertRow>('SELECT * FROM alerts WHERE decision IS NULL ORDER BY id DESC'),
     decideAlert: db.prepare<[string, string, string | null, number]>('UPDATE alerts SET decision = ?, decided_at = ?, decided_call_id = ? WHERE id = ?'),
     decisionsForCall: db.prepare<[string], AlertRow>('SELECT * FROM alerts WHERE decided_call_id = ? ORDER BY id'),
-    insertCall: db.prepare<{ id: string; role: string; person_id: string; token_hash: string; started_at: string; created_ms: number }>(
-      'INSERT INTO calls(id, role, person_id, token_hash, started_at, created_ms) VALUES (@id, @role, @person_id, @token_hash, @started_at, @created_ms)'),
+    insertCall: db.prepare<{ id: string; role: string; person_id: string; language: string; token_hash: string; started_at: string; created_ms: number }>(
+      'INSERT INTO calls(id, role, person_id, language, token_hash, started_at, created_ms) VALUES (@id, @role, @person_id, @language, @token_hash, @started_at, @created_ms)'),
     call: db.prepare<[string], CallRow & { created_ms: number }>('SELECT * FROM calls WHERE id = ?'),
     callByRoom: db.prepare<[string], CallRow & { created_ms: number }>('SELECT * FROM calls WHERE room_name = ?'),
     setCallRoom: db.prepare<[string, string]>('UPDATE calls SET room_name = ? WHERE id = ?'),

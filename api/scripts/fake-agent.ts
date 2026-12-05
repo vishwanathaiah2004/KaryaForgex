@@ -69,6 +69,7 @@ const sup = await call('supervisor');
 const H = { 'x-call-token': sup.token };
 await step('transcript: user line', `/api/calls/${sup.callId}/transcript`, { method: 'POST', headers: { 'x-demo-pin': PIN }, body: JSON.stringify({ speaker: 'user', text: 'Order 482, 300 done, machine 2 is down.', segment_id: 'u1', final: true }) });
 await step('tool get_order_status 482', '/tools/order-status/482', { headers: H });
+await step('tool get_my_next_task', '/tools/my-next-task', { headers: H });
 await step('tool log_progress wrong order', '/tools/log-progress', { method: 'POST', headers: H, body: JSON.stringify({ order_id: '999', qty_done_total: 300 }), expect: 422 });
 await step('tool log_progress backwards', '/tools/log-progress', { method: 'POST', headers: H, body: JSON.stringify({ order_id: '482', qty_done_total: 100 }), expect: 422 });
 await step('tool log_progress 482 -> 300', '/tools/log-progress', { method: 'POST', headers: H, body: JSON.stringify({ order_id: '482', qty_done_total: 300 }) });
@@ -100,6 +101,27 @@ if (alert) {
 }
 const summary = await waitFor('call summary', () => db().q.call.get(sup.callId)?.summary_json);
 if (summary) console.log(`     ${summary}`);
+
+console.log('\n--- owner call ---');
+const own = await call('owner');
+const O = { 'x-call-token': own.token };
+await step('owner tool on supervisor route 403', '/tools/log-progress', { method: 'POST', headers: O, body: JSON.stringify({ order_id: '482', qty_done_total: 310 }), expect: 403 });
+await step('tool get_at_risk_orders', '/tools/at-risk', { headers: O });
+const t0 = performance.now();
+const ask = await step('tool ask_factory (LLM, may exceed 500ms)', '/tools/ask-factory', { method: 'POST', headers: O, body: JSON.stringify({ question: 'Which machine is down and which orders does it affect?' }) });
+failures -= performance.now() - t0 > 500 ? 1 : 0; // ask_factory is the one LLM-backed tool; latency is reported, not failed
+console.log(`     source=${ask.source}`);
+await step('tool approve_action bad action', '/tools/approve-action', { method: 'POST', headers: O, body: JSON.stringify({ order_id: '482', action: 'scrap' }), expect: 422 });
+await step('tool approve_action overtime', '/tools/approve-action', { method: 'POST', headers: O, body: JSON.stringify({ order_id: '482', action: 'overtime' }) });
+await step('tool approve_action again -> 409', '/tools/approve-action', { method: 'POST', headers: O, body: JSON.stringify({ order_id: '482', action: 'overtime' }), expect: 409 });
+await step('tool create_order duplicate', '/tools/create-order', { method: 'POST', headers: O, body: JSON.stringify({ order_id: '482', buyer: 'X Ltd', part: 'Shaft', qty_total: 10, due_date: '2026-12-10', machine_id: 'M-03' }), expect: 422 });
+await step('tool create_order past date', '/tools/create-order', { method: 'POST', headers: O, body: JSON.stringify({ order_id: '496', buyer: 'X Ltd', part: 'Shaft', qty_total: 10, due_date: '2026-11-10', machine_id: 'M-03' }), expect: 422 });
+await step('tool create_order 496', '/tools/create-order', { method: 'POST', headers: O, body: JSON.stringify({ order_id: '496', buyer: 'Mangala Motors', part: 'Bush 30mm', qty_total: 200, due_date: '2026-12-09', machine_id: 'M-03' }) });
+await step('owner hk/events room_finished', `/hk/events?k=${K}`, { method: 'POST', body: JSON.stringify({ event: 'room_finished', room_name: own.room }) });
+const ownerSummary = await waitFor('owner call summary', () => db().q.call.get(own.callId)?.summary);
+if (ownerSummary) console.log(`     ${ownerSummary}`);
+const sup2 = await call('supervisor');
+await step('tool get_my_next_task (after approval)', '/tools/my-next-task', { headers: { 'x-call-token': sup2.token } });
 
 const state = await step('GET /api/state', '/api/state', { headers: { 'x-demo-pin': PIN } });
 const o482 = (state.orders as { id: string; status: string; risk_reason: string; qty_done: number; projected_at: string }[]).find((o) => o.id === '482')!;

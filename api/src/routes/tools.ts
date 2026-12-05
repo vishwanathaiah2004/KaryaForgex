@@ -5,7 +5,7 @@ import { db, type CallRow } from '../db.js';
 import { requireCallToken } from '../security.js';
 import { LogProgressBody, ReportIssueBody, OrderId, toolArgs, reject422 } from '../validation.js';
 import { validateQty } from '../risk.js';
-import { logProgress, reportIssue } from '../service.js';
+import { logProgress, nextTask, reportIssue } from '../service.js';
 import { STATUS_WORDS, sayDateTime } from '../format.js';
 import { log } from '../log.js';
 import { ownerToolsRouter } from './owner-tools.js';
@@ -85,6 +85,13 @@ export function toolsRouter() {
   r.all('/order-status', sup, (req, res) => {
     const out = orderStatus(toolArgs(req));
     if (!out) return res.status(422).json({ ok: false, say: 'I don\'t know that order number.', field: 'order_id' });
+    res.json(out);
+  });
+
+  r.get('/my-next-task', sup, (_req, res) => {
+    const call = res.locals.call as CallRow;
+    const out = nextTask(call.person_id);
+    log.info('tool_next_task', { callId: call.id });
     res.json(out);
   });
 

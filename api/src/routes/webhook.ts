@@ -4,12 +4,11 @@ import { db } from '../db.js';
 import { requireWebhookSecret } from '../security.js';
 import { WebhookBody } from '../validation.js';
 import { activeCall, tokenFor } from '../calls.js';
-import { buildAgentConfig } from '../heykoala.js';
+import { buildAgentConfig, SUPERVISOR_GREETING, OWNER_GREETING_PREFIX, OWNER_NO_ALERT } from '../heykoala.js';
+import { ownerBrief } from '../reasoning.js';
 import { endCallOnce } from './calls.js';
 import { log } from '../log.js';
 
-export const SUPERVISOR_GREETING = 'Namaskara! Which order are you updating?';
-export const OWNER_NO_ALERT = 'Namaskara sir. All orders are on track right now. Anything you want to check?';
 
 export function webhookRouter() {
   const r = Router();
@@ -30,16 +29,20 @@ export function webhookRouter() {
     if (parsed.data.room_name && !call.room_name) db().q.setCallRoom.run(parsed.data.room_name, call.id);
     const { q } = db();
     const person = q.person.get(call.person_id);
-    const firstMessage = call.role === 'supervisor' ? SUPERVISOR_GREETING : (q.latestOpenAlert.get()?.spoken_brief ?? OWNER_NO_ALERT);
+    const lang = call.language;
+    const brief = ownerBrief(q.openAlerts.all());
+    const firstMessage = call.role === 'supervisor' ? SUPERVISOR_GREETING[lang] : brief ? OWNER_GREETING_PREFIX[lang] + brief : OWNER_NO_ALERT[lang];
+    res.locals.callId = call.id;
     const config = buildAgentConfig({
       role: call.role,
+      language: lang,
       callToken: tokenFor(call),
       personName: person?.name ?? '',
       orders: q.orders.all(),
       machines: q.machines.all(),
       firstMessage,
     });
-    log.info('hk_webhook_config', { callId, role: call.role });
+    log.info('hk_webhook_config', { callId, role: call.role, language: lang });
     res.json(config);
   });
 
@@ -51,6 +54,8 @@ export function webhookRouter() {
     const call =
       (typeof meta?.callId === 'string' ? db().q.call.get(meta.callId) : undefined) ??
       (typeof room === 'string' ? db().q.callByRoom.get(room) : undefined);
+    res.locals.callId = call?.id;
+    res.locals.event = event;
     log.info('hk_event', { event, callId: call?.id ?? null });
     if (call && event === 'room_finished') endCallOnce(call.id, call.ended_at);
     res.json({ ok: true });
