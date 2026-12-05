@@ -1,26 +1,131 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+/* Design tokens from stitch_karyaai_factory_voice_supervisor/karyaai_design_system.md */
+@theme {
+  --font-sans: var(--font-inter), "Inter", ui-sans-serif, system-ui, sans-serif;
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
+  --color-amber: #E39A2D;
+  --color-on-amber: #15202B;
+  --color-amber-tint: #FEF3E2;
+  --color-on-amber-tint: #5C3800;
+  --color-status-risk: #C93C3C;
+  --color-on-status-risk: #FFFFFF;
+  --color-status-risk-bg: #FDECEC;
+  --color-on-status-risk-bg: #8F1D1D;
+  --color-status-risk-dark-bg: #3B1215;
+  --color-on-status-risk-dark-bg: #FFD6D6;
+  --color-status-watch: #D98A1C;
+  --color-on-status-watch: #15202B;
+  --color-status-watch-bg: #FEF4E4;
+  --color-on-status-watch-bg: #7A4800;
+  --color-status-watch-dark-bg: #332208;
+  --color-on-status-watch-dark-bg: #FFE0B2;
+  --color-status-track: #2F8F5B;
+  --color-on-status-track: #151515;
+  --color-status-track-bg: #EAF6EF;
+  --color-on-status-track-bg: #165B37;
+  --color-status-track-dark-bg: #0F2E1E;
+  --color-on-status-track-dark-bg: #9BE5BC;
+  --color-light-primary: #15202B;
+  --color-light-on-primary: #FFFFFF;
+  --color-light-surface: #F7F6F3;
+  --color-light-surface-container: #FFFFFF;
+  --color-light-surface-container-high: #EFEDE8;
+  --color-light-on-surface: #15202B;
+  --color-light-on-surface-muted: #5B6470;
+  --color-light-outline: #E4E1DA;
+  --color-dark-primary: #E39A2D;
+  --color-dark-on-primary: #15202B;
+  --color-dark-surface: #15202B;
+  --color-dark-surface-container: #1D2B39;
+  --color-dark-surface-container-high: #253545;
+  --color-dark-on-surface: #F7F6F3;
+  --color-dark-on-surface-muted: #9BA5B1;
+  --color-dark-outline: #2E3D4D;
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 8px;
+
+  --spacing-xs: 4px;
+  --spacing-sm: 8px;
+  --spacing-md: 12px;
+  --spacing-lg: 16px;
+  --spacing-xl: 24px;
+  --spacing-2xl: 32px;
+  --spacing-3xl: 48px;
+
+  --text-display-lg: 36px;
+  --text-display-lg--line-height: 44px;
+  --text-display-lg--letter-spacing: -0.75px;
+  --text-display-lg--font-weight: 600;
+  --text-display-lg-mobile: 28px;
+  --text-display-lg-mobile--line-height: 34px;
+  --text-display-lg-mobile--letter-spacing: -0.5px;
+  --text-display-lg-mobile--font-weight: 600;
+  --text-headline-lg-mobile: 22px;
+  --text-headline-lg-mobile--line-height: 28px;
+  --text-headline-lg-mobile--letter-spacing: -0.3px;
+  --text-headline-lg-mobile--font-weight: 600;
+  --text-headline-lg: 24px;
+  --text-headline-lg--line-height: 32px;
+  --text-headline-lg--letter-spacing: -0.4px;
+  --text-headline-lg--font-weight: 600;
+  --text-headline-md: 18px;
+  --text-headline-md--line-height: 24px;
+  --text-headline-md--letter-spacing: -0.2px;
+  --text-headline-md--font-weight: 600;
+  --text-title-lg: 16px;
+  --text-title-lg--line-height: 22px;
+  --text-title-lg--letter-spacing: -0.1px;
+  --text-title-lg--font-weight: 600;
+  --text-title-md: 14px;
+  --text-title-md--line-height: 20px;
+  --text-title-md--font-weight: 600;
+  --text-body-lg: 15px;
+  --text-body-lg--line-height: 22px;
+  --text-body-md: 14px;
+  --text-body-md--line-height: 20px;
+  --text-body-sm: 13px;
+  --text-body-sm--line-height: 18px;
+  --text-label-lg: 13px;
+  --text-label-lg--line-height: 18px;
+  --text-label-lg--font-weight: 600;
+  --text-label-sm: 11px;
+  --text-label-sm--line-height: 16px;
+  --text-label-sm--letter-spacing: 0.4px;
+  --text-label-sm--font-weight: 600;
+
+  --animate-ring: ring 1.6s ease-out infinite;
+  @keyframes ring {
+    0% { box-shadow: 0 0 0 0 rgb(227 154 45 / 0.45); }
+    100% { box-shadow: 0 0 0 18px rgb(227 154 45 / 0); }
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+html, body { height: 100%; }
+body { font-feature-settings: "cv11"; }
+
+/* Material Symbols (same icon set as the Stitch designs) */
+.material-symbols-outlined {
+  font-family: "Material Symbols Outlined";
+  font-weight: normal;
+  font-style: normal;
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  line-height: 1 !important;
+  overflow: hidden;
+  white-space: nowrap;
+  direction: ltr;
+  vertical-align: middle;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Smooth live status transitions (100 ms per design system; row flash on change) */
+@keyframes flash { from { background-color: #FEF3E2; } to { background-color: transparent; } }
+.row-flash { animation: flash 1.2s ease-out; }
+
+@media (prefers-reduced-motion: reduce) {
+  .row-flash, .animate-ring { animation: none; }
 }

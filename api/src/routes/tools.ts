@@ -20,6 +20,16 @@ function forecastPhrase(status: string, reason: string | null, forecastAt: strin
   return `${STATUS_WORDS[status as 'red']}, forecast ${sayDateTime(forecastAt)}`;
 }
 
+/** Feed tag: EN / KN / HI, or KN+EN / HI+EN when the line mixes in Latin-script words. */
+export function langTag(picked: string, text: string | null): string {
+  const base = picked.toUpperCase();
+  if (!text) return base;
+  const native = /[ಀ-೿]/.test(text) ? 'KN' : /[ऀ-ॿ]/.test(text) ? 'HI' : null;
+  const latin = /[a-z]{3,}/i.test(text);
+  if (native && latin) return `${native}+EN`;
+  return native ?? base;
+}
+
 export function toolsRouter() {
   const r = Router();
   r.use(rateLimit({ windowMs: 60_000, limit: 60, standardHeaders: 'draft-7', legacyHeaders: false, message: { ok: false, say: 'Too many requests. Please wait a moment.' } }));
@@ -35,7 +45,7 @@ export function toolsRouter() {
     const check = validateQty(order, qty_done_total);
     if (!check.ok) return res.status(422).json({ ok: false, say: check.say, field: 'qty_done_total' });
     const quote = note || db().q.lastUserLine.get(call.id)?.text || null;
-    const { risk } = logProgress({ orderId: order_id, qty: qty_done_total, personId: call.person_id, callId: call.id, note: quote });
+    const { risk } = logProgress({ orderId: order_id, qty: qty_done_total, personId: call.person_id, callId: call.id, note: quote, lang: langTag(call.language, quote) });
     log.info('tool_log_progress', { callId: call.id, orderId: order_id });
     res.json({
       ok: true,

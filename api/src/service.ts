@@ -39,12 +39,12 @@ function afterChange(worsenedIds: string[]): void {
   for (const id of worsenedIds) setImmediate(() => hooks.onWorsened(id));
 }
 
-export function logProgress(input: { orderId: string; qty: number; personId: string; callId: string | null; note: string | null }) {
+export function logProgress(input: { orderId: string; qty: number; personId: string; callId: string | null; note: string | null; lang?: string | null }) {
   const { q, raw } = db();
   const at = now();
   const result = raw.transaction(() => {
     const o = q.order.get(input.orderId)!;
-    q.insertLog.run({ order_id: o.id, qty_done_total: input.qty, delta: input.qty - o.qty_done, reported_by: input.personId, at: at.toISOString(), source: input.callId ? 'voice' : 'manual', note: input.note, lang: null, call_id: input.callId });
+    q.insertLog.run({ order_id: o.id, qty_done_total: input.qty, delta: input.qty - o.qty_done, reported_by: input.personId, at: at.toISOString(), source: input.callId ? 'voice' : 'manual', note: input.note, lang: input.lang ?? null, call_id: input.callId });
     q.setQty.run(input.qty, o.id);
     return recomputeOrder(o.id, at);
   })();

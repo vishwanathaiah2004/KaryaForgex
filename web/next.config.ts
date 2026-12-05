@@ -1,16 +1,30 @@
-import type { NextConfig } from "next";
+import type { NextConfig } from 'next';
+
+/** Express API (server-side only). The browser talks to Next on one origin; Next proxies to the API. */
+const API_URL = process.env.API_URL ?? 'http://localhost:4000';
 
 const nextConfig: NextConfig = {
-  /* config options here */
   cacheComponents: true,
+  devIndicators: false,
   partialPrefetching: true,
+  // Phones reach the dev server through a cloudflared tunnel or the LAN.
+  allowedDevOrigins: ['*.trycloudflare.com', '192.168.*.*', '10.*.*.*'],
   turbopack: {
     rules: {
-      "*.css": {
-        loaders: ["@tailwindcss/turbopack"],
-        as: "*.css",
+      '*.css': {
+        loaders: ['@tailwindcss/turbopack'],
+        as: '*.css',
       },
     },
+  },
+  async rewrites() {
+    return [
+      { source: '/api/:path*', destination: `${API_URL}/api/:path*` },
+      // One tunnel on :3000 also serves Hey Koala: webhook + tools are proxied to the API.
+      { source: '/hk/:path*', destination: `${API_URL}/hk/:path*` },
+      { source: '/tools/:path*', destination: `${API_URL}/tools/:path*` },
+      { source: '/health', destination: `${API_URL}/health` },
+    ];
   },
 };
 

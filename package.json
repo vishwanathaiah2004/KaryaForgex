@@ -13,7 +13,8 @@
     "check": "npm run typecheck && npm run lint && npm run test"
   },
   "devDependencies": {
-    "concurrently": "^9.1.0"
+    "concurrently": "^9.1.0",
+    "playwright": "^1.65.2"
   },
   "allowScripts": {
     "better-sqlite3@13.2.0": true,
